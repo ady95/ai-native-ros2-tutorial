@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 1단계 환경 점검: Headless Gazebo + ros_gz + gz_ros2_control
 # 사용법: ./run_check.sh [반복 횟수, 기본 1]
-set -u
+# 주의: set -u를 쓰면 ROS 2 setup.bash가 AMENT_TRACE_SETUP_FILES unbound 오류로 실패한다
 cd "$(dirname "$0")"
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install > /dev/null || exit 1
