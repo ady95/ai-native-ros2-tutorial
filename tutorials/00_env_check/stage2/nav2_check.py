@@ -57,7 +57,10 @@ def main():
         nav.waitUntilNav2Active()
     result['nav2_active_wall_s'] = round(time.monotonic() - t0, 1)
 
-    for gx, gy in GOALS:
+    # SLAM 모드의 map 원점은 로봇 출발 위치(월드 START)이므로, 월드 좌표 목표를 출발점 기준으로 옮긴다.
+    # (AMCL 모드는 기존 지도 tb3_sandbox.yaml의 원점을 쓰므로 월드 좌표 그대로)
+    goals = [(x - START[0], y - START[1]) for x, y in GOALS] if slam else GOALS
+    for gx, gy in goals:
         path0 = state['odom_path']
         sim0 = nav.get_clock().now().nanoseconds / 1e9
         w0 = time.monotonic()
@@ -96,7 +99,7 @@ def main():
         result['goals'].append(entry)
 
     result['success'] = sum(g['result'] == 'SUCCEEDED' for g in result['goals'])
-    result['total'] = len(GOALS)
+    result['total'] = len(goals)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     nav.destroy_node()
     rclpy.shutdown()
