@@ -98,6 +98,7 @@ def main():
         result['joint_states'] = list(js.name)
 
     # 2) 제어기 반응: cmd_vel 타입을 그래프에서 확인 후 0.3 m/s로 3초 전진
+    #    (cmd_vel_timeout 0.5 s 동안 마지막 명령이 유지되므로 실제 이동은 약 1.05 m)
     types = dict(node.get_topic_names_and_types()).get(CMD_TOPIC, [])
     stamped = 'geometry_msgs/msg/TwistStamped' in types
     result['cmd_vel_type'] = types
@@ -119,7 +120,7 @@ def main():
     node.spin_for_sim(1.0)  # 타임아웃으로 정지할 때까지
     odom1 = node.last.get('/diff_drive_controller/odom')
     if odom1 and x0 is not None:
-        result['drive'] = {'cmd': '0.3 m/s x 3 s (sim)', 'expected_m': 0.9,
+        result['drive'] = {'cmd': '0.3 m/s x 3 s (sim) + 0.5 s timeout', 'expected_m': 1.05,
                            'odom_dx_m': round(odom1.pose.pose.position.x - x0, 3)}
     scan = node.last.get('/scan')
     if scan:
@@ -130,7 +131,8 @@ def main():
 
     # 3) TF: odom → base_link → 센서
     tf = {}
-    for parent, child in (('odom', 'base_link'), ('base_link', 'lidar_link'),
+    for parent, child in (('odom', 'base_footprint'), ('base_footprint', 'base_link'),
+                          ('base_link', 'lidar_link'),
                           ('base_link', 'camera_link'), ('base_link', 'imu_link')):
         try:
             node.tf_buffer.lookup_transform(parent, child, rclpy.time.Time())
