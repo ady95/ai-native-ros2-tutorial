@@ -9,6 +9,7 @@ import math
 import time
 
 import rclpy
+from control_msgs.action import FollowJointTrajectory
 from geometry_msgs.msg import Pose
 from moveit_msgs.action import MoveGroup
 from moveit_msgs.msg import (CollisionObject, Constraints, JointConstraint,
@@ -145,6 +146,15 @@ def main():
     node.client.wait_for_server(timeout_sec=120)
     node.scene_cli.wait_for_service(timeout_sec=60)
     out['move_group_ready_wall_s'] = round(time.monotonic() - t0, 1)
+    # move_group이 먼저 떠도 제어기와 /joint_states가 준비되기 전에 요청하면
+    # START_STATE_IN_COLLISION(-10, 관절값이 모두 0) 또는 CONTROL_FAILED(-4)가 난다.
+    traj_cli = ActionClient(node, FollowJointTrajectory,
+                            '/panda_arm_controller/follow_joint_trajectory')
+    traj_cli.wait_for_server(timeout_sec=120)
+    while not all(j in node.joints for j in JOINTS) and time.monotonic() - t0 < 120:
+        rclpy.spin_once(node, timeout_sec=0.1)
+    node.settle(1.0)
+    out['controllers_ready_wall_s'] = round(time.monotonic() - t0, 1)
     s = out['steps']
 
     s.append(node.joint_goal(READY, 'joint: ready'))
