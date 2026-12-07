@@ -29,6 +29,26 @@ colcon build --symlink-install && source install/setup.bash
 ros2 launch env_check_bot sim.launch.py headless:=false
 ```
 
+> 원격 데스크톱(Ubuntu 24.04 원격 로그인)에서 GUI를 띄우면 세션이 끊길 수 있습니다. 그럴 때는 아래 Foxglove 방법을 쓰세요.
+
+### 다른 PC의 Foxglove로 보기 (서버는 화면 없이)
+
+```bash
+sudo apt install -y ros-jazzy-foxglove-bridge
+./run_foxglove.sh                      # 기본 포트 8765
+FOXGLOVE_PORT=8766 ./run_foxglove.sh   # 포트가 이미 쓰이고 있을 때
+```
+
+Foxglove 앱에서 **Open connection → Foxglove WebSocket → `ws://<서버 주소>:<포트>`** 로 연결하고,
+3D 패널(Display frame `odom`, `/scan`·`/robot_description` 켜기)과 Image 패널(`/camera/image_raw`)을 추가합니다.
+로봇을 움직이려면 서버의 다른 터미널에서:
+
+```bash
+export ROS_DOMAIN_ID=77
+ros2 topic pub -r 10 /diff_drive_controller/cmd_vel geometry_msgs/msg/TwistStamped \
+  "{twist: {linear: {x: 0.2}, angular: {z: 0.4}}}"
+```
+
 ## 정상 결과 기준
 
 | 항목 | 기준 |
