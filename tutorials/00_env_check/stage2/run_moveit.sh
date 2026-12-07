@@ -8,8 +8,8 @@ source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-79}"
 mkdir -p results
 
-setsid ros2 launch moveit_resources_panda_moveit_config demo.launch.py use_rviz:=false \
-  > results/moveit_launch.log 2>&1 &
+# 공식 demo.launch.py는 RViz를 항상 띄우므로 RViz를 뺀 launch 파일을 사용
+setsid ros2 launch ./panda_headless.launch.py > results/moveit_launch.log 2>&1 &
 LAUNCH_PID=$!
 
 timeout 600 python3 moveit_check.py > results/moveit.json 2> results/moveit.err

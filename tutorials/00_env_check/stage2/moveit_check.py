@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """2단계 MoveIt 2 기준 시나리오: Panda(mock 하드웨어)로 관절 목표, 자세 목표, 장애물 회피를 계획·실행한다.
 
-사전 실행: ros2 launch moveit_resources_panda_moveit_config demo.launch.py use_rviz:=false
+사전 실행: ros2 launch ./panda_headless.launch.py
 사용법:   python3 moveit_check.py
 """
 import json
