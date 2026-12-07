@@ -13,6 +13,7 @@ import rclpy
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 from nav_msgs.msg import Odometry
+from tf2_ros import Buffer, TransformListener
 
 START = (-2.0, -0.5)
 GOALS = [(1.8, -0.45), (0.5, 1.7), (-1.0, 1.6), START]
@@ -44,6 +45,8 @@ def main():
 
     nav.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', on_amcl, 10)
     nav.create_subscription(Odometry, '/odom', on_odom, 10)
+    tf_buffer = Buffer()
+    TransformListener(tf_buffer, nav)
 
     result = {'mode': 'slam' if slam else 'amcl', 'goals': []}
     t0 = time.monotonic()
@@ -77,8 +80,19 @@ def main():
             'odom_path_m': round(state['odom_path'] - path0, 2),
             'recoveries': recoveries,
         }
+        # 최종 위치 오차: TF map→base_footprint (amcl_pose는 일정 거리 이동 시에만 갱신되어 늦을 수 있음)
+        end = time.monotonic()
+        while time.monotonic() - end < 1.0:
+            rclpy.spin_once(nav, timeout_sec=0.05)
+        try:
+            tf = tf_buffer.lookup_transform('map', 'base_footprint', rclpy.time.Time())
+            t = tf.transform.translation
+            entry['final_err_m'] = round(math.dist((t.x, t.y), (gx, gy)), 3)
+        except Exception as e:  # noqa: BLE001
+            entry['final_err_m'] = type(e).__name__
         if state['amcl'] is not None and not slam:
-            entry['amcl_err_m'] = round(math.dist((state['amcl'].x, state['amcl'].y), (gx, gy)), 3)
+            entry['amcl_pose_err_m'] = round(
+                math.dist((state['amcl'].x, state['amcl'].y), (gx, gy)), 3)
         result['goals'].append(entry)
 
     result['success'] = sum(g['result'] == 'SUCCEEDED' for g in result['goals'])
