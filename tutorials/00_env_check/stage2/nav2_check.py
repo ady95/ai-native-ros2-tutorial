@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""2단계 Nav2 기준 시나리오: TurtleBot3 sandbox에서 경유 목표 4개를 차례로 주행한다.
+
+사전 실행: ros2 launch nav2_bringup tb3_simulation_launch.py headless:=True use_rviz:=False [slam:=True]
+사용법:   python3 nav2_check.py [--slam]
+"""
+import json
+import math
+import sys
+import time
+
+import rclpy
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
+from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
+from nav_msgs.msg import Odometry
+
+START = (-2.0, -0.5)
+GOALS = [(1.8, -0.45), (0.5, 1.7), (-1.0, 1.6), START]
+
+
+def make_pose(nav, x, y, yaw=0.0):
+    p = PoseStamped()
+    p.header.frame_id = 'map'
+    p.header.stamp = nav.get_clock().now().to_msg()
+    p.pose.position.x, p.pose.position.y = x, y
+    p.pose.orientation.z, p.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+    return p
+
+
+def main():
+    slam = '--slam' in sys.argv
+    rclpy.init()
+    nav = BasicNavigator()
+    state = {'amcl': None, 'odom_path': 0.0, 'odom_last': None}
+
+    def on_amcl(msg):
+        state['amcl'] = msg.pose.pose.position
+
+    def on_odom(msg):
+        p = msg.pose.pose.position
+        if state['odom_last'] is not None:
+            state['odom_path'] += math.dist((p.x, p.y), state['odom_last'])
+        state['odom_last'] = (p.x, p.y)
+
+    nav.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', on_amcl, 10)
+    nav.create_subscription(Odometry, '/odom', on_odom, 10)
+
+    result = {'mode': 'slam' if slam else 'amcl', 'goals': []}
+    t0 = time.monotonic()
+    if slam:
+        nav.waitUntilNav2Active(localizer='slam_toolbox')
+    else:
+        nav.setInitialPose(make_pose(nav, *START))
+        nav.waitUntilNav2Active()
+    result['nav2_active_wall_s'] = round(time.monotonic() - t0, 1)
+
+    for gx, gy in GOALS:
+        path0 = state['odom_path']
+        sim0 = nav.get_clock().now().nanoseconds / 1e9
+        w0 = time.monotonic()
+        nav.goToPose(make_pose(nav, gx, gy))
+        recoveries, canceled = 0, False
+        while not nav.isTaskComplete():
+            fb = nav.getFeedback()
+            if fb:
+                recoveries = max(recoveries, fb.number_of_recoveries)
+            if not canceled and time.monotonic() - w0 > 180:
+                nav.cancelTask()
+                canceled = True
+        status = nav.getResult()
+        entry = {
+            'goal': [gx, gy],
+            'result': {TaskResult.SUCCEEDED: 'SUCCEEDED', TaskResult.CANCELED: 'CANCELED',
+                       TaskResult.FAILED: 'FAILED'}.get(status, str(status)),
+            'sim_s': round(nav.get_clock().now().nanoseconds / 1e9 - sim0, 1),
+            'wall_s': round(time.monotonic() - w0, 1),
+            'odom_path_m': round(state['odom_path'] - path0, 2),
+            'recoveries': recoveries,
+        }
+        if state['amcl'] is not None and not slam:
+            entry['amcl_err_m'] = round(math.dist((state['amcl'].x, state['amcl'].y), (gx, gy)), 3)
+        result['goals'].append(entry)
+
+    result['success'] = sum(g['result'] == 'SUCCEEDED' for g in result['goals'])
+    result['total'] = len(GOALS)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    nav.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
