@@ -66,6 +66,9 @@ class MoveItCheck(Node):
         req.max_acceleration_scaling_factor = 0.5
         req.goal_constraints = [constraints]
         goal.planning_options.plan_only = False
+        # 후처리(스무딩·시간 매개변수화) 후 충돌로 INVALID_MOTION_PLAN(-2)이 나면 다시 계획
+        goal.planning_options.replan = True
+        goal.planning_options.replan_attempts = 3
         w0 = time.monotonic()
         handle = self.wait(self.client.send_goal_async(goal))
         res = self.wait(handle.get_result_async(), timeout=120).result
