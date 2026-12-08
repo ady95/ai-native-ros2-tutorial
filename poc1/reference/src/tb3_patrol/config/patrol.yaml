@@ -1,0 +1,5 @@
+patrol_node:
+  ros__parameters:
+    initial_pose: [-2.0, -0.5, 0.0]
+    waypoints: [0.5, -0.5, -0.5, 1.5]
+    loops: 1

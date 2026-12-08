@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# B·C 그룹: Claude Code를 비대화형으로 실행하고, 끝나면 자동 평가까지 한다.
+# 사용법: MODEL=<모델 ID> ./run_agent.sh <시행 작업 공간>
+#   MAX_BUDGET_USD(기본 10), TIME_LIMIT_S(기본 3600)
+# 결과: <작업 공간>/agent.jsonl(전체 기록), agent_summary.json, acceptance.json, trial.json
+#
+# DRY_RUN=1: 에이전트 대신 기준 답안을 복사해 기록·평가·집계 파이프라인만 점검한다(API 비용 없음).
+# 주의: API 비용이 든다. 에이전트가 서버에서 명령을 실행하므로 허용 목록 밖의 명령은 막는다.
+set -u
+T="$(realpath "$1")"
+HERE="$(cd "$(dirname "$0")" && pwd)"; POC="$(dirname "$HERE")"
+[ "${DRY_RUN:-0}" = 1 ] && MODEL="${MODEL:-dry-run}"
+: "${MODEL:?MODEL 환경 변수로 모델 ID를 지정하세요}"
+BUDGET="${MAX_BUDGET_USD:-10}"; LIMIT="${TIME_LIMIT_S:-3600}"
+GROUP="$(python3 -c "import json;print(json.load(open('$T/trial_meta.json'))['group'])")"
+[ "$GROUP" = A ] && { echo "A 그룹은 사람이 직접 개발합니다(mark.sh 사용)." >&2; exit 2; }
+
+# 그룹별 컨텍스트 통제
+if [ "$GROUP" = B ]; then
+  CTX=(--safe-mode)                          # Skill·CLAUDE.md·플러그인·훅 모두 끔
+else
+  CTX=(--setting-sources project,local)      # 사용자 설정 제외, 작업 공간의 .claude/skills 사용
+fi
+ALLOW=(Read Edit Write Glob Grep Bash TodoWrite)
+DENY=("Bash(sudo:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(pip:*)" "Bash(pip3:*)"
+      "Bash(docker:*)" "Bash(curl:*)" "Bash(wget:*)" "Bash(git push:*)" "Bash(ssh:*)"
+      WebFetch WebSearch "Read($HOME/work/ai-native-ros2-tutorial/**)")
+
+cd "$T"
+# 다른 실험과 섞이지 않도록 시행마다 ROS·Gazebo 통신을 격리한다(모든 그룹 같은 조건)
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-95}" GZ_PARTITION="poc1_$(basename "$T")" GZ_IP=127.0.0.1
+start=$(date +%s)
+if [ "${DRY_RUN:-0}" = 1 ]; then
+  cp -r "$POC/reference/src/"* src/
+  printf '%s
+' '{"type":"system","subtype":"init","model":"dry-run","skills":[],"slash_commands":[],"plugins":[]}'     '{"type":"result","subtype":"success","is_error":false,"num_turns":0,"duration_ms":0,"total_cost_usd":0,"usage":{"output_tokens":0}}'     > agent.jsonl
+  : > agent.err; RC=0
+else
+timeout "$LIMIT" claude -p "$(cat "$POC/task/prompt.txt")" \
+  --model "$MODEL" "${CTX[@]}" \
+  --output-format stream-json --verbose \
+  --permission-mode acceptEdits --allowedTools "${ALLOW[@]}" --disallowedTools "${DENY[@]}" \
+  --max-budget-usd "$BUDGET" --no-session-persistence \
+  > agent.jsonl 2> agent.err
+RC=$?
+fi
+END=$(date +%s)
+
+# 에이전트가 남긴 프로세스 정리(시뮬레이션 등).
+# 명령줄에 작업 공간 경로가 든 프로세스를 찾으면 이 스크립트를 부른 셸까지 걸리므로,
+# 위에서 export한 GZ_PARTITION을 환경으로 물려받은 프로세스(=에이전트가 띄운 것)만 고른다.
+agent_pids() {
+  grep -lsz "^GZ_PARTITION=$GZ_PARTITION\$" /proc/[0-9]*/environ 2>/dev/null \
+    | cut -d/ -f3 | grep -vx "$$"
+}
+for sig in INT KILL; do agent_pids | xargs -r kill -"$sig" 2>/dev/null; sleep 5; done
+LEFT_AFTER_AGENT=$(agent_pids | wc -l)
+
+RC=$RC WALL=$((END - start)) T="$T" python3 "$HERE/summarize_agent.py" > agent_summary.json
+git add -A >/dev/null 2>&1; git -c user.name=poc1 -c user.email=poc1@localhost commit -q -m "agent result" >/dev/null 2>&1
+"$POC/acceptance/run_acceptance.sh" "$T" "$T/acceptance.json"
+python3 "$HERE/merge_trial.py" "$T" > "$T/trial.json"
+cat "$T/trial.json"
