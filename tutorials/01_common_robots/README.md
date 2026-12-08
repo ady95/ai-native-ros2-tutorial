@@ -53,6 +53,10 @@ cd ur
 - `Semantic description is not specified for the same robot as the URDF` 오류 문구가 나오지만 계획·실행에는 영향이 없습니다.
 - UR은 손목이 옆으로 튀어나와 있어, 목표가 장애물에 너무 가까우면 IK 해에 따라 목표 자세 자체가 충돌합니다. 이때 계획 시간을 늘려도 소용이 없습니다.
 
+### Pick-and-Place
+
+흡착 그리퍼로 상자를 집어 옮기는 예제는 [`ur/pick_place`](ur/pick_place/README.md)에 있습니다.
+
 ## 화면으로 보기
 
 서버에 화면이 없으면 `foxglove_bridge`를 함께 띄우고 다른 PC의 Foxglove로 봅니다(`00_env_check/README.md` 참고).
