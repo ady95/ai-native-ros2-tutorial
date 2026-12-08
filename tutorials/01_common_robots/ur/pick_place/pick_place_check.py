@@ -161,10 +161,8 @@ def tcp_at(ref, x, y, tip_z):
     return p
 
 
-def main():
-    rclpy.init()
-    n = PickPlace()
-    out = {'steps': []}
+def wait_ready(n, out):
+    """MoveIt·제어기·관절 상태·물체 위치가 모두 준비될 때까지 기다린다."""
     t0 = time.monotonic()
     n.move_cli.wait_for_server(timeout_sec=120)
     n.exec_cli.wait_for_server(timeout_sec=60)
@@ -176,12 +174,12 @@ def main():
     while (not all(j in n.joints for j in JOINTS) or n.box is None) and time.monotonic() - t0 < 120:
         rclpy.spin_once(n, timeout_sec=0.1)
     out['ready_wall_s'] = round(time.monotonic() - t0, 1)
-    out['box_at_start'] = n.box_state()
-
     # DetachableJoint는 시작할 때 이미 붙어 있을 수 있으므로 먼저 해제한다
     n.suction(False)
 
-    # MoveIt에 흡착컵(부착 충돌 물체)과 물체(세계 충돌 물체)를 알린다
+
+def setup_scene(n, out, box_xy, box_yaw=0.0):
+    """MoveIt에 흡착컵(부착 충돌 물체)과 물체(세계 충돌 물체)를 알린다."""
     cup = AttachedCollisionObject(link_name=TCP, touch_links=['wrist_3_link', 'tool0', 'flange'])
     cup.object.header.frame_id, cup.object.id = TCP, 'suction_cup'
     cup.object.operation = CollisionObject.ADD
@@ -194,16 +192,19 @@ def main():
     box.header.frame_id = BASE
     box.primitives.append(SolidPrimitive(type=SolidPrimitive.BOX, dimensions=[BOX] * 3))
     bp = Pose()
-    b0 = n.box_state()['xyz']
-    bp.position.x, bp.position.y, bp.position.z = b0
-    bp.orientation.w = 1.0
+    bp.position.x, bp.position.y, bp.position.z = box_xy[0], box_xy[1], BOX / 2
+    bp.orientation.z, bp.orientation.w = math.sin(box_yaw / 2), math.cos(box_yaw / 2)
     box.primitive_poses.append(bp)
     s = PlanningScene()
     s.robot_state.attached_collision_objects.append(cup)
     s.world.collision_objects.append(box)
     out['scene_ok'] = n.scene(s)
 
-    steps = out['steps']
+
+def pick_and_place(n, out, pick_xy, place_xy=PLACE_XY):
+    """준비 자세에서 시작해 pick_xy의 물체를 place_xy에 놓고 결과를 out에 채운다."""
+    t0 = time.monotonic()
+    steps = out.setdefault('steps', [])
 
     def step(label, fn):
         w = time.monotonic()
@@ -214,13 +215,12 @@ def main():
 
     ok = step('ready', lambda: n.move_joints(READY))
     ref = n.tcp_pose()
-    out['tcp_z_axis_down'] = None
     q = ref.orientation
     # tool0 z축의 세계 z 성분: -1이면 정확히 아래
     out['tcp_z_axis_down'] = round(1 - 2 * (q.x * q.x + q.y * q.y), 3)
 
     top = BOX  # 물체 윗면 높이(지면 위)
-    px, py = b0[0], b0[1]
+    px, py = pick_xy
     ok = ok and step('above pick', lambda: n.move_pose(tcp_at(ref, px, py, top + APPROACH)))
     # 하강: 컵이 물체에 닿기 직전까지. 물체와 컵이 MoveIt에서 겹치지 않도록 GRASP_GAP을 둔다
     ok = ok and step('descend', lambda: n.move_straight(tcp_at(ref, px, py, top + GRASP_GAP)))
@@ -233,7 +233,7 @@ def main():
         out['moveit_attach_ok'] = n.scene(s)
     ok = ok and step('lift', lambda: n.move_straight(tcp_at(ref, px, py, top + APPROACH)))
     out['box_after_lift'] = n.box_state()
-    qx, qy = PLACE_XY
+    qx, qy = place_xy
     ok = ok and step('above place', lambda: n.move_pose(tcp_at(ref, qx, qy, top + APPROACH)))
     ok = ok and step('lower', lambda: n.move_straight(tcp_at(ref, qx, qy, top + RELEASE_GAP)))
     if ok:
@@ -250,11 +250,26 @@ def main():
     n.settle(1.0)
     final = n.box_state()
     out['box_final'] = final
-    err_xy = math.dist(final['xyz'][:2], PLACE_XY)
+    err_xy = math.dist(final['xyz'][:2], place_xy)
     out['place_err_xy_m'] = round(err_xy, 4)
     out['place_err_z_m'] = round(final['xyz'][2] - BOX / 2, 4)
     out['success'] = bool(ok and err_xy < 0.01 and final['tilt_deg'] < 5
                           and abs(final['xyz'][2] - BOX / 2) < 0.005)
+    out['pick_place_wall_s'] = round(time.monotonic() - t0, 1)
+    return out['success']
+
+
+def main():
+    """물체 위치를 Gazebo에서 그대로 읽어(정답 위치) 집는다. 카메라 인식판은 vision_pick_place.py."""
+    rclpy.init()
+    n = PickPlace()
+    out = {}
+    t0 = time.monotonic()
+    wait_ready(n, out)
+    out['box_at_start'] = n.box_state()
+    b0 = out['box_at_start']['xyz']
+    setup_scene(n, out, b0[:2])
+    pick_and_place(n, out, b0[:2])
     out['total_wall_s'] = round(time.monotonic() - t0, 1)
     print(json.dumps(out, indent=2, ensure_ascii=False))
     n.destroy_node()
