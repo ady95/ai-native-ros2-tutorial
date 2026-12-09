@@ -15,10 +15,14 @@ def load(name):
 
 meta, agent, acc, human = (load('trial_meta.json'), load('agent_summary.json'),
                            load('acceptance.json'), load('human_log.json'))
-# 코드 규모: 초기 상태 대비 src/ 아래 추가·삭제 줄 수
-diff = subprocess.run(['git', '-C', T, 'diff', '--shortstat', 'HEAD~1', '--', 'src'],
+# 코드 규모: 초기 상태 대비 src/ 아래 추가·삭제 줄 수.
+# 에이전트가 src/ 안에서 colcon을 돌리면 build·install·log가 생기므로 빼고 센다(1회차 C에서 확인).
+SRC = ['src', ':(exclude,glob)**/build/**', ':(exclude,glob)**/install/**',
+       ':(exclude,glob)**/log/**', ':(exclude,glob)**/__pycache__/**']
+diff = subprocess.run(['git', '-C', T, 'diff', '--shortstat', 'HEAD~1', '--', *SRC],
                       capture_output=True, text=True).stdout.strip()
-files = subprocess.run(['git', '-C', T, 'ls-files', 'src'], capture_output=True, text=True).stdout.split()
+files = subprocess.run(['git', '-C', T, 'ls-files', '--', *SRC],
+                       capture_output=True, text=True).stdout.split()
 print(json.dumps({'meta': meta, 'agent': agent, 'human': human,
                   'code': {'files': len(files), 'diff': diff},
                   'acceptance': {k: acc.get(k) for k in ['checks', 'passed', 'total', 'success',

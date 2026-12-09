@@ -17,7 +17,9 @@ GROUP="$(python3 -c "import json;print(json.load(open('$T/trial_meta.json'))['gr
 
 # 그룹별 컨텍스트 통제
 if [ "$GROUP" = B ]; then
-  CTX=(--safe-mode)                          # Skill·CLAUDE.md·플러그인·훅 모두 끔
+  # Skill·CLAUDE.md·훅을 끄고, 사용자 수준 플러그인도 목록에서 뺀다
+  # (--safe-mode만 쓰면 사용자 플러그인이 init 목록에 남는다. 1회차 B에서 확인)
+  CTX=(--safe-mode --setting-sources project,local)
 else
   CTX=(--setting-sources project,local)      # 사용자 설정 제외, 작업 공간의 .claude/skills 사용
 fi
