@@ -7,6 +7,8 @@
 # DRY_RUN=1: 에이전트 대신 기준 답안을 복사해 기록·평가·집계 파이프라인만 점검한다(API 비용 없음).
 # 주의: API 비용이 든다. 에이전트가 서버에서 명령을 실행하므로 허용 목록 밖의 명령은 막는다.
 set -u
+# 로그인 셸이 아닌 곳(nohup, cron)에서도 claude를 찾도록
+export PATH="$HOME/.local/bin:$PATH"
 T="$(realpath "$1")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 POC="$(realpath "${POC_DIR:-$(dirname "$HERE")}")"
@@ -52,12 +54,28 @@ END=$(date +%s)
 # 에이전트가 남긴 프로세스 정리(시뮬레이션 등).
 # 명령줄에 작업 공간 경로가 든 프로세스를 찾으면 이 스크립트를 부른 셸까지 걸리므로,
 # 위에서 export한 GZ_PARTITION을 환경으로 물려받은 프로세스(=에이전트가 띄운 것)만 고른다.
-agent_pids() {
-  grep -lsz "^GZ_PARTITION=$GZ_PARTITION\$" /proc/[0-9]*/environ 2>/dev/null \
-    | cut -d/ -f3 | grep -vx "$$"
+# 정리 명령 자신과 그 조상(이 스크립트)도 같은 환경을 물려받으므로 빼야 한다.
+# (grep | xargs kill로 하면 xargs가 자기 자신을 죽인다 — 2026-12-09 확인)
+kill_agent_procs() {
+  python3 - "$1" <<'PY'
+import os, signal, sys
+sig = getattr(signal, 'SIG' + sys.argv[1])
+key = ('GZ_PARTITION=' + os.environ['GZ_PARTITION']).encode()
+skip, p = set(), os.getpid()
+while p > 1:                                    # 자신과 모든 조상
+    skip.add(p)
+    p = int(open(f'/proc/{p}/stat').read().rsplit(')', 1)[1].split()[1])
+n = 0
+for pid in filter(str.isdigit, os.listdir('/proc')):
+    try:
+        if int(pid) not in skip and key in open(f'/proc/{pid}/environ', 'rb').read().split(b'\0'):
+            os.kill(int(pid), sig); n += 1
+    except OSError:
+        pass
+print(n)
+PY
 }
-for sig in INT KILL; do agent_pids | xargs -r kill -"$sig" 2>/dev/null; sleep 5; done
-LEFT_AFTER_AGENT=$(agent_pids | wc -l)
+for sig in INT KILL; do kill_agent_procs "$sig" > /dev/null; sleep 5; done
 
 RC=$RC WALL=$((END - start)) T="$T" python3 "$HERE/summarize_agent.py" > agent_summary.json
 git add -A >/dev/null 2>&1; git -c user.name=poc1 -c user.email=poc1@localhost commit -q -m "agent result" >/dev/null 2>&1
