@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # B·C 그룹: Claude Code를 비대화형으로 실행하고, 끝나면 자동 평가까지 한다.
-# 사용법: MODEL=<모델 ID> ./run_agent.sh <시행 작업 공간>
+# 사용법: MODEL=<모델 ID> [POC_DIR=<poc 폴더>] ./run_agent.sh <시행 작업 공간>
 #   MAX_BUDGET_USD(기본 10), TIME_LIMIT_S(기본 3600)
 # 결과: <작업 공간>/agent.jsonl(전체 기록), agent_summary.json, acceptance.json, trial.json
 #
@@ -8,7 +8,8 @@
 # 주의: API 비용이 든다. 에이전트가 서버에서 명령을 실행하므로 허용 목록 밖의 명령은 막는다.
 set -u
 T="$(realpath "$1")"
-HERE="$(cd "$(dirname "$0")" && pwd)"; POC="$(dirname "$HERE")"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+POC="$(realpath "${POC_DIR:-$(dirname "$HERE")}")"
 [ "${DRY_RUN:-0}" = 1 ] && MODEL="${MODEL:-dry-run}"
 : "${MODEL:?MODEL 환경 변수로 모델 ID를 지정하세요}"
 BUDGET="${MAX_BUDGET_USD:-10}"; LIMIT="${TIME_LIMIT_S:-3600}"
@@ -30,7 +31,7 @@ DENY=("Bash(sudo:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(pip:*)" "Bash(pip3:*)
 
 cd "$T"
 # 다른 실험과 섞이지 않도록 시행마다 ROS·Gazebo 통신을 격리한다(모든 그룹 같은 조건)
-export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-95}" GZ_PARTITION="poc1_$(basename "$T")" GZ_IP=127.0.0.1
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-95}" GZ_PARTITION="$(basename "$POC")_$(basename "$T")" GZ_IP=127.0.0.1
 start=$(date +%s)
 if [ "${DRY_RUN:-0}" = 1 ]; then
   cp -r "$POC/reference/src/"* src/
