@@ -41,12 +41,16 @@ if [ "${DRY_RUN:-0}" = 1 ]; then
 ' '{"type":"system","subtype":"init","model":"dry-run","skills":[],"slash_commands":[],"plugins":[]}'     '{"type":"result","subtype":"success","is_error":false,"num_turns":0,"duration_ms":0,"total_cost_usd":0,"usage":{"output_tokens":0}}'     > agent.jsonl
   : > agent.err; RC=0
 else
-timeout "$LIMIT" claude -p "$(cat "$POC/task/prompt.txt")" \
+# 프롬프트는 표준 입력으로 넘긴다. 명령줄 인자로 넘기면 프롬프트 속 패키지 이름이 claude의 명령줄에 남아,
+# 에이전트가 `pkill -f <패키지 이름>`으로 정리하다 자기 자신을 죽인다(PoC 2 B_1, 2026-12-09).
+# 임시 파일도 시행마다 따로 둔다(TMPDIR).
+mkdir -p "$T/.tmp"; export TMPDIR="$T/.tmp"
+timeout "$LIMIT" claude -p \
   --model "$MODEL" "${CTX[@]}" \
   --output-format stream-json --verbose \
   --permission-mode acceptEdits --allowedTools "${ALLOW[@]}" --disallowedTools "${DENY[@]}" \
   --max-budget-usd "$BUDGET" --no-session-persistence \
-  > agent.jsonl 2> agent.err
+  < "$POC/task/prompt.txt" > agent.jsonl 2> agent.err
 RC=$?
 fi
 END=$(date +%s)
