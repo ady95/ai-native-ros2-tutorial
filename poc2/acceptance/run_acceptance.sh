@@ -16,6 +16,8 @@ cp -r "$WS/src" "$EVAL/src"
 find "$EVAL/src" -mindepth 2 -maxdepth 3 -type d \( -name build -o -name install -o -name log \) \
   -exec rm -rf {} + 2>/dev/null
 cd "$EVAL" || exit 2
+# 평가는 ROS 2 기본 환경에서 한다: 사용자 bin(~/.local/bin)의 다른 파이썬이 CMake에 잡히지 않게 뺀다
+PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/\.local/bin$' | paste -sd:)"
 source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-91}" GZ_PARTITION="poc2_eval_$$" GZ_IP=127.0.0.1
 mkdir -p eval
