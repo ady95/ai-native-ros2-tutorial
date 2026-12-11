@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # B·C 그룹: Claude Code를 비대화형으로 실행하고, 끝나면 자동 평가까지 한다.
 # 사용법: MODEL=<모델 ID> [POC_DIR=<poc 폴더>] ./run_agent.sh <시행 작업 공간>
-#   MAX_BUDGET_USD(기본 10), TIME_LIMIT_S(기본 3600)
+#   MAX_BUDGET_USD(기본 10), TIME_LIMIT_S(기본 3600), NO_BG=1(백그라운드 대기 금지)
 # 결과: <작업 공간>/agent.jsonl(전체 기록), agent_summary.json, acceptance.json, trial.json
 #
 # DRY_RUN=1: 에이전트 대신 기준 답안을 복사해 기록·평가·집계 파이프라인만 점검한다(API 비용 없음).
@@ -30,6 +30,11 @@ ALLOW=(Read Edit Write Glob Grep Bash TodoWrite)
 DENY=("Bash(sudo:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(pip:*)" "Bash(pip3:*)"
       "Bash(docker:*)" "Bash(curl:*)" "Bash(wget:*)" "Bash(git push:*)" "Bash(ssh:*)"
       WebFetch WebSearch "Read($HOME/work/ai-native-ros2-tutorial/**)")
+# NO_BG=1: 백그라운드 대기를 막는다. 비대화 모드(-p)에서는 에이전트가 "결과를 기다리겠다"며 턴을 끝내면
+# 세션이 그대로 끝난다(PoC 2 Haiku 10회 중 7회, 2026-12-11). Monitor를 빼고 백그라운드 작업을 끈다.
+if [ "${NO_BG:-0}" = 1 ]; then
+  DENY+=(Monitor TaskOutput); export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+fi
 
 cd "$T"
 # 다른 실험과 섞이지 않도록 시행마다 ROS·Gazebo 통신을 격리한다(모든 그룹 같은 조건)
