@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- 18장: 하드웨어 없이 제어기를 시험하는 2관절 팔. ros2_control 태그만 바꾸면 시뮬레이터·실제 로봇으로 갈아 끼운다 -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mock_arm">
+  <xacro:arg name="hardware" default="mock"/>
+
+  <link name="base_link"/>
+  <link name="link1">
+    <visual><origin xyz="0 0 0.2"/><geometry><box size="0.05 0.05 0.4"/></geometry></visual>
+  </link>
+  <link name="link2">
+    <visual><origin xyz="0 0 0.15"/><geometry><box size="0.04 0.04 0.3"/></geometry></visual>
+  </link>
+  <link name="tip"/>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/><child link="link1"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.14" upper="3.14" effort="10" velocity="1.0"/>
+  </joint>
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/><child link="link2"/>
+    <origin xyz="0 0 0.4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.5" upper="2.5" effort="10" velocity="1.0"/>
+  </joint>
+  <joint name="tip_joint" type="fixed">
+    <parent link="link2"/><child link="tip"/>
+    <origin xyz="0 0 0.3"/>
+  </joint>
+
+  <ros2_control name="MockArm" type="system">
+    <hardware>
+      <!-- 가짜 하드웨어: 받은 명령을 그대로 상태로 돌려준다 -->
+      <plugin>mock_components/GenericSystem</plugin>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.5</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>
