@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<!-- 30장 인식 실습 월드: 높이 1.2 m 받침대의 카메라가 +x 방향을 내려다본다.
+     가까이에 색 상자 세 개, 멀리에 COCO 데이터셋에 있는 종류의 물체(Gazebo Fuel 모델)를 둔다.
+     Fuel 모델은 처음 실행할 때 내려받아 ~/.gz/fuel에 저장된다(인터넷 필요). -->
+<sdf version="1.9">
+  <world name="vision_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.7 0.8 0.9 1</background>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 카메라 받침대: 카메라 몸체(camera_link)는 x가 앞. 0.25 rad(약 14°) 아래를 본다 -->
+    <model name="camera_stand">
+      <static>true</static>
+      <pose>0 0 1.2 0 0.25 0</pose>
+      <link name="camera_link">
+        <visual name="body"><geometry><box><size>0.05 0.1 0.05</size></box></geometry></visual>
+        <sensor name="camera" type="camera">
+          <topic>camera/image</topic>
+          <!-- 영상 메시지의 frame_id. 광학 좌표계(z 앞, x 오른쪽, y 아래) 이름을 쓴다 -->
+          <gz_frame_id>camera_optical_frame</gz_frame_id>
+          <update_rate>15</update_rate>
+          <always_on>true</always_on>
+          <camera>
+            <horizontal_fov>1.2</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>50</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- 색 상자(한 변 0.25 m) -->
+    <model name="red_box">
+      <static>true</static>
+      <pose>2.0 -0.5 0.125 0 0 0.3</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.25 0.25 0.25</size></box></geometry>
+          <material><ambient>0.8 0 0 1</ambient><diffuse>0.8 0 0 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="green_box">
+      <static>true</static>
+      <pose>2.3 0.0 0.125 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.25 0.25 0.25</size></box></geometry>
+          <material><ambient>0 0.7 0 1</ambient><diffuse>0 0.7 0 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="blue_box">
+      <static>true</static>
+      <pose>2.0 0.5 0.125 0 0 -0.3</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.25 0.25 0.25</size></box></geometry>
+          <material><ambient>0 0 0.8 1</ambient><diffuse>0 0 0.8 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- COCO에 있는 종류의 물체: 사람, 의자, 소화전, 정지 표지판, 자동차 -->
+    <include>
+      <name>person</name>
+      <pose>4.5 -1.6 0 0 0 1.57</pose>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    </include>
+    <include>
+      <name>chair</name>
+      <pose>4.0 0.4 0 0 0 3.14</pose>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Office Chair</uri>
+    </include>
+    <include>
+      <name>hydrant</name>
+      <pose>3.4 1.5 0 0 0 0</pose>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fire hydrant</uri>
+    </include>
+    <include>
+      <name>stop_sign</name>
+      <pose>7.0 2.6 0 0 0 1.57</pose>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop Sign</uri>
+    </include>
+    <include>
+      <name>car</name>
+      <pose>11.0 -2.5 0 0 0 1.57</pose>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+    </include>
+  </world>
+</sdf>
