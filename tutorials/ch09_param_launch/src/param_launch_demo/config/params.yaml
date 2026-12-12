@@ -1,0 +1,9 @@
+# 노드별 설정. 이름 앞의 /**/ 는 "어느 네임스페이스에 있든"이라는 뜻이다.
+# rate_hz와 robot_name은 launch 인자로 정하므로 여기에 두지 않는다(09-3 참고).
+/**/heartbeat:
+  ros__parameters:
+    message: "all green"
+
+/**/monitor:
+  ros__parameters:
+    timeout_s: 1.5

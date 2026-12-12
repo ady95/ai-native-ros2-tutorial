@@ -1,0 +1,9 @@
+# 09-3 함정 재현용. 이 파일을 params_file로 주면 launch 인자 rate_hz가 무시된다.
+/**:
+  ros__parameters:
+    robot_name: "tb3"
+
+/**/heartbeat:
+  ros__parameters:
+    message: "all green"
+    rate_hz: 2.0
