@@ -19,7 +19,11 @@ sudo apt install -y ros-jazzy-ros-gz ros-jazzy-ros2-control ros-jazzy-ros2-contr
 cd tutorials/00_env_check
 ./run_check.sh          # 1회, 결과는 results/stage1_1.json
 ./run_check.sh 3        # 3회 반복
+./record_versions.sh    # 설치 버전 기록, 결과는 results/versions.txt
 ```
+
+`run_check.sh`는 launch를 `setsid`로 띄우고, 끝낼 때 그 프로세스 그룹만 정리합니다.
+같은 PC에서 다른 Gazebo가 돌고 있어도 건드리지 않습니다.
 
 GUI로 보려면(데스크톱 세션):
 

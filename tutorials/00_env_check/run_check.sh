@@ -14,14 +14,16 @@ export GZ_IP="${GZ_IP:-127.0.0.1}"   # gz-transport 멀티캐스트 경고(IP_AD
 mkdir -p results
 N="${1:-1}"
 for i in $(seq 1 "$N"); do
-  ros2 launch env_check_bot sim.launch.py headless:=true > "results/launch_$i.log" 2>&1 &
+  # setsid로 launch를 새 프로세스 그룹으로 띄워, 끝낼 때 이 실행이 띄운 것만 정리한다
+  setsid ros2 launch env_check_bot sim.launch.py headless:=true > "results/launch_$i.log" 2>&1 &
   LAUNCH_PID=$!
   timeout 180 ros2 run env_check_bot stage1_check.py --ros-args -p use_sim_time:=true \
     > "results/stage1_$i.json" 2> "results/check_$i.err"
   echo "run $i: exit=$?"
-  kill -INT "$LAUNCH_PID" 2>/dev/null
+  kill -INT -- -"$LAUNCH_PID" 2>/dev/null
   sleep 5
-  pkill -f "gz sim" 2>/dev/null
-  wait 2>/dev/null
+  kill -TERM -- -"$LAUNCH_PID" 2>/dev/null   # gz sim이 남아 있으면 그룹 전체에 TERM
   sleep 2
+  kill -KILL -- -"$LAUNCH_PID" 2>/dev/null
+  wait 2>/dev/null
 done
