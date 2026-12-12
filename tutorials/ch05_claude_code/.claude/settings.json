@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(colcon build:*)",
+      "Bash(colcon test:*)",
+      "Bash(colcon test-result:*)",
+      "Bash(ros2:*)"
+    ],
+    "deny": [
+      "Bash(sudo:*)",
+      "Bash(apt:*)",
+      "Bash(apt-get:*)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Bash(pkill:*)",
+      "Bash(killall:*)",
+      "Bash(rm -rf:*)",
+      "Bash(git push:*)",
+      "Bash(ssh:*)",
+      "Read(./.env)",
+      "Read(~/.ssh/**)"
+    ]
+  }
+}
