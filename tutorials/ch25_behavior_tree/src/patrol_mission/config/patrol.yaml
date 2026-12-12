@@ -1,0 +1,6 @@
+# turtlebot3_world 순찰 경로(m, 도). home은 출발점이자 임무가 끝나면 돌아갈 곳
+home: {x: -2.0, y: -0.5, yaw: 0.0}
+waypoints:
+  - {name: A, x: 1.8,  y: -0.45, yaw: 90.0}
+  - {name: B, x: 0.5,  y: 1.7,   yaw: 180.0}
+  - {name: C, x: -1.0, y: 1.6,   yaw: -90.0}
