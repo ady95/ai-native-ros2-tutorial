@@ -2,7 +2,7 @@
 <package format="3">
   <name>ur_pick_place</name>
   <version>0.1.0</version>
-  <description>PoC 2 reference solution: UR5e suction pick-and-place in Gazebo with MoveIt 2</description>
+  <description>PoC 1-B reference solution: UR5e suction pick-and-place in Gazebo with MoveIt 2</description>
   <maintainer email="noreply@example.com">ai-native-ros2</maintainer>
   <license>Apache-2.0</license>
 

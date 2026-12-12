@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PoC 2 자동 평가: 작업 공간의 src/를 새 폴더에 복사해 빌드·테스트 후, 위치 조합 2개로 launch를 각각 실행·관찰·종료한다.
+# PoC 1-B 자동 평가: 작업 공간의 src/를 새 폴더에 복사해 빌드·테스트 후, 위치 조합 2개로 launch를 각각 실행·관찰·종료한다.
 # 사용법: ./run_acceptance.sh <작업 공간 경로> <결과 JSON 경로>
 # 평가 대상 작업 공간은 건드리지 않는다(복사본에서 평가).
 WS="$(realpath "$1")"; OUT="$(realpath -m "$2")"
@@ -10,7 +10,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 CONFIGS=("${CONFIG1:-0.40 0.30 0.55 -0.15}" "${CONFIG2:-0.55 0.10 0.35 -0.30}")
 LIMIT="${LIMIT:-240}"
 
-EVAL="$(mktemp -d /tmp/poc2_eval_XXXX)"
+EVAL="$(mktemp -d /tmp/poc1b_eval_XXXX)"
 cp -r "$WS/src" "$EVAL/src"
 # 에이전트가 src/ 안에서 빌드한 결과물은 빼고 평가한다
 find "$EVAL/src" -mindepth 2 -maxdepth 3 -type d \( -name build -o -name install -o -name log \) \
@@ -19,7 +19,7 @@ cd "$EVAL" || exit 2
 # 평가는 ROS 2 기본 환경에서 한다: 사용자 bin(~/.local/bin)의 다른 파이썬이 CMake에 잡히지 않게 뺀다
 PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/\.local/bin$' | paste -sd:)"
 source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-91}" GZ_PARTITION="poc2_eval_$$" GZ_IP=127.0.0.1
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-91}" GZ_PARTITION="poc1b_eval_$$" GZ_IP=127.0.0.1
 mkdir -p eval
 
 # 1) 빌드

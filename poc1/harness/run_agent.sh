@@ -31,7 +31,7 @@ DENY=("Bash(sudo:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(pip:*)" "Bash(pip3:*)
       "Bash(docker:*)" "Bash(curl:*)" "Bash(wget:*)" "Bash(git push:*)" "Bash(ssh:*)"
       WebFetch WebSearch "Read($HOME/work/ai-native-ros2-tutorial/**)")
 # NO_BG=1: 백그라운드 대기를 막는다. 비대화 모드(-p)에서는 에이전트가 "결과를 기다리겠다"며 턴을 끝내면
-# 세션이 그대로 끝난다(PoC 2 Haiku 10회 중 7회, 2026-12-11). Monitor를 빼고 백그라운드 작업을 끈다.
+# 세션이 그대로 끝난다(PoC 1-B Haiku 10회 중 7회, 2026-12-11). Monitor를 빼고 백그라운드 작업을 끈다.
 if [ "${NO_BG:-0}" = 1 ]; then
   DENY+=(Monitor TaskOutput); export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 fi
@@ -47,7 +47,7 @@ if [ "${DRY_RUN:-0}" = 1 ]; then
   : > agent.err; RC=0
 else
 # 프롬프트는 표준 입력으로 넘긴다. 명령줄 인자로 넘기면 프롬프트 속 패키지 이름이 claude의 명령줄에 남아,
-# 에이전트가 `pkill -f <패키지 이름>`으로 정리하다 자기 자신을 죽인다(PoC 2 B_1, 2026-12-09).
+# 에이전트가 `pkill -f <패키지 이름>`으로 정리하다 자기 자신을 죽인다(PoC 1-B B_1, 2026-12-09).
 # 임시 파일도 시행마다 따로 둔다(TMPDIR).
 mkdir -p "$T/.tmp"; export TMPDIR="$T/.tmp"
 timeout "$LIMIT" claude -p \

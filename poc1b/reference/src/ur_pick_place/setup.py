@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer='ai-native-ros2',
     maintainer_email='noreply@example.com',
-    description='PoC 2 reference solution: UR5e suction pick-and-place',
+    description='PoC 1-B reference solution: UR5e suction pick-and-place',
     license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
