@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<!-- 31장 깊이 카메라 실습 월드: 높이 0.9 m의 RGB-D 카메라가 0.7 rad(약 40°) 아래를 본다.
+     카메라 앞 바닥에 한 변 0.1 m 색 상자 세 개. 상자는 static이라 set_pose로 옮긴 자리에 그대로 선다. -->
+<sdf version="1.9">
+  <world name="depth_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.7 0.8 0.9 1</background>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="camera_stand">
+      <static>true</static>
+      <pose>0 0 0.9 0 0.7 0</pose>
+      <link name="camera_link">
+        <visual name="body"><geometry><box><size>0.03 0.12 0.03</size></box></geometry></visual>
+        <!-- rgbd_camera 하나가 컬러 영상, 깊이 영상, 포인트 클라우드, camera_info를 함께 낸다 -->
+        <sensor name="rgbd" type="rgbd_camera">
+          <topic>rgbd_camera</topic>
+          <gz_frame_id>camera_optical_frame</gz_frame_id>
+          <update_rate>15</update_rate>
+          <always_on>true</always_on>
+          <camera>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>5.0</far></clip>
+            <depth_camera><clip><near>0.1</near><far>5.0</far></clip></depth_camera>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+    <model name="red_box">
+      <static>true</static>
+      <pose>1.0 -0.2 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.1 0.1 0.1</size></box></geometry>
+          <material><ambient>0.8 0 0 1</ambient><diffuse>0.8 0 0 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="green_box">
+      <static>true</static>
+      <pose>1.2 0.15 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.1 0.1 0.1</size></box></geometry>
+          <material><ambient>0 0.7 0 1</ambient><diffuse>0 0.7 0 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="blue_box">
+      <static>true</static>
+      <pose>0.8 0.25 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.1 0.1 0.1</size></box></geometry>
+          <material><ambient>0 0 0.8 1</ambient><diffuse>0 0 0.8 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
