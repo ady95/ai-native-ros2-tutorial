@@ -1,0 +1,5 @@
+src/obstacle_monitor 패키지의 검토 결과를 반영해 주세요.
+1. ros2 pkg create가 만드는 것과 같은 ament 린트 테스트(test/test_flake8.py, test/test_pep257.py, test/test_copyright.py)를 추가하고, colcon test가 모두 통과하도록 코드를 고치세요.
+2. Ctrl+C로 노드를 끝낼 때 ExternalShutdownException 트레이스백이 나오고 종료 코드가 1이 됩니다. 깨끗하게 끝나도록 고치세요.
+3. package.xml과 setup.py의 maintainer를 reader / reader@example.com 으로 바꾸세요.
+REQUIREMENTS.md의 인터페이스 계약과 동작은 바꾸지 마세요. 끝나면 바꾼 내용을 짧게 보고해 주세요.

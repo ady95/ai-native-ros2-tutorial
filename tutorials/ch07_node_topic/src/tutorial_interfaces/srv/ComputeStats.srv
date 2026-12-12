@@ -1,0 +1,8 @@
+# 숫자 목록의 통계를 계산한다 (08장 서비스 예제)
+float64[] values
+---
+bool success
+string message
+float64 mean
+float64 min
+float64 max

@@ -1,0 +1,10 @@
+# 지정한 거리만큼 이동한다 (08장 액션 예제, 실제 로봇 없이 이동을 흉내 낸다)
+float32 distance_m
+float32 speed_mps
+---
+bool success
+float32 traveled_m
+string message
+---
+float32 traveled_m
+float32 progress               # 0.0~1.0
