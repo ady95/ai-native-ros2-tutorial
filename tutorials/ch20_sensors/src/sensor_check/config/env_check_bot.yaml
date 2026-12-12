@@ -1,0 +1,21 @@
+# 04장 점검용 로봇 센서 명세 (노이즈 없음, 카메라 640×480)
+duration: 10.0
+topics:
+  /scan:
+    type: sensor_msgs/msg/LaserScan
+    rate: {expected: 10.0, tolerance: 0.05}
+    frame_id: lidar_link
+    checks:
+      front_range: {mean: 1.75, tolerance: 0.02, max_std: 0.01}
+  /imu:
+    type: sensor_msgs/msg/Imu
+    rate: {expected: 100.0, tolerance: 0.05}
+    frame_id: imu_link
+    checks:
+      acc_z: {mean: 9.8, tolerance: 0.05, max_std: 0.05}
+  /camera/image_raw:
+    type: sensor_msgs/msg/Image
+    rate: {expected: 15.0, tolerance: 0.05}
+    frame_id: camera_link
+    checks:
+      size: {width: 640, height: 480, encoding: rgb8}

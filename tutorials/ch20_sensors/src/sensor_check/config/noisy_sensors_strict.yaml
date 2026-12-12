@@ -1,0 +1,15 @@
+# 일부러 엄격하게 쓴 명세: LiDAR 표준편차 2 mm 이하, 자이로 편향 0.005 rad/s 이하를 요구한다
+duration: 10.0
+topics:
+  /scan:
+    type: sensor_msgs/msg/LaserScan
+    rate: {expected: 10.0, tolerance: 0.05}
+    frame_id: lidar_link
+    checks:
+      front_range: {mean: 1.75, tolerance: 0.01, max_std: 0.002}
+  /imu:
+    type: sensor_msgs/msg/Imu
+    rate: {expected: 100.0, tolerance: 0.05}
+    frame_id: imu_link
+    checks:
+      gyro_z: {mean: 0.0, tolerance: 0.005}
