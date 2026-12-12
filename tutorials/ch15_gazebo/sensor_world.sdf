@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!-- 15장 예제 월드: 고정된 센서 받침대(LiDAR·IMU) 앞 2 m에 상자 하나.
+     물리 스텝 1 ms, 실시간 비율 목표 1.0 -->
+<sdf version="1.9">
+  <world name="sensor_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- 월드 플러그인(시스템): 물리, 장면 전달, 명령 처리, 센서 렌더링, IMU 계산 -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 앞면이 x = 1.75 m인 상자 -->
+    <model name="box">
+      <static>true</static>
+      <pose>2.0 0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 1.0 0.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.5 1.0 0.5</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- 원점, 높이 0.25 m에 센서 두 개 -->
+    <model name="sensor_stand">
+      <static>true</static>
+      <pose>0 0 0.25 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.05</radius><length>0.1</length></cylinder></geometry></visual>
+        <sensor name="lidar" type="gpu_lidar">
+          <topic>scan</topic>
+          <gz_frame_id>lidar_link</gz_frame_id>
+          <update_rate>10</update_rate>
+          <always_on>true</always_on>
+          <lidar>
+            <scan>
+              <horizontal><samples>360</samples><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            </scan>
+            <range><min>0.12</min><max>10.0</max></range>
+          </lidar>
+        </sensor>
+        <sensor name="imu" type="imu">
+          <topic>imu</topic>
+          <gz_frame_id>imu_link</gz_frame_id>
+          <update_rate>100</update_rate>
+          <always_on>true</always_on>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>
