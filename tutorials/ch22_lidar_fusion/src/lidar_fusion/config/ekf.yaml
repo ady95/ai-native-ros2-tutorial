@@ -1,0 +1,27 @@
+# robot_localization EKF: 바퀴 오도메트리(전진 속도) + IMU(회전 속도)
+# 15개 값의 순서: x y z, roll pitch yaw, vx vy vz, vroll vpitch vyaw, ax ay az
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true            # 평면 주행 로봇: z·roll·pitch를 0으로 고정
+    publish_tf: true            # launch 인자 ekf_tf로 덮어쓴다
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom           # 연속적인 지역 추정(odom → base_footprint)을 만든다
+
+    odom0: /odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, false,
+                   false, false, false]
+    odom0_differential: false
+
+    imu0: /imu
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_remove_gravitational_acceleration: true
