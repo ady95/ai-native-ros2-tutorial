@@ -1,0 +1,1 @@
+REQUIREMENTS.md의 과제를 수행하세요. 작업 공간의 src/ 아래에 패키지를 만들고, colcon build와 colcon test가 모두 성공하는 것까지 확인하세요. 실행해서 계약대로 동작하는지도 직접 확인하고, 다 되면 마지막 줄에 DONE을 출력하세요.

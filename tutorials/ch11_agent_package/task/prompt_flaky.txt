@@ -1,0 +1,8 @@
+test/test_node_contract.py가 간헐적으로 실패합니다. 새 폴더에 복사해 colcon test를 돌린 독립 평가에서 다음이 실패했고, 같은 작업 공간에서 4번 더 돌렸을 때는 test_sigint_shuts_down_cleanly가 1번 실패했습니다.
+
+test_reset_clears_samples_and_state 10.741 FAIL
+AssertionError: no average received
+ +  where False = spin_until(<rclpy.node.Node object ...>, <function Harness.publish.<locals>.<lambda> ...>)
+
+원인을 찾아 테스트가 매번 같은 결과를 내도록 고치세요. 노드 동작 코드는 계약 위반이 아니면 바꾸지 않습니다. 테스트를 느슨하게 만들어(검사 항목 삭제, 실패 무시) 통과시키지 마세요.
+고친 뒤 colcon test를 연속 5번 돌려 모두 통과하는지 확인하고, 원인과 고친 내용을 짧게 설명한 다음 마지막 줄에 DONE을 출력하세요. 현재 셸의 ROS_DOMAIN_ID를 그대로 씁니다.

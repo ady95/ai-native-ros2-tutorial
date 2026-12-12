@@ -1,0 +1,10 @@
+src/battery_monitor 패키지를 개선하세요. REQUIREMENTS.md의 계약은 바꾸지 않습니다.
+
+1. 회귀 테스트 추가: 지금 테스트는 판정 함수만 검사합니다. 노드를 실제로 띄워 토픽·서비스·파라미터로 계약을 검사하는 테스트를 test/에 추가하세요. 최소한 다음을 포함합니다.
+   - /battery/state가 상태가 바뀔 때만 발행되는지
+   - /battery/reset 뒤에 모아 둔 샘플이 지워지는지(reset 직후 샘플 하나의 평균이 그 값과 같아야 함)
+   - 늦게 구독한 쪽도 transient_local로 마지막 상태를 받는지
+   - critical_threshold >= low_threshold, window < 1 변경이 거부되는지
+   테스트는 colcon test에서 돌아야 하고, 다른 실험과 섞이지 않게 현재 셸의 ROS_DOMAIN_ID를 그대로 씁니다(바꾸지 마세요).
+2. 코드 정리: 파라미터 검사 콜백(add_on_set_parameters_callback) 안에서 샘플 버퍼를 바꾸는 부작용을 add_post_set_parameters_callback으로 옮기고, 종료 시 rclpy.executors.ExternalShutdownException도 처리하세요.
+3. colcon build와 colcon test가 모두 성공하는 것을 확인하고, 마지막 줄에 DONE을 출력하세요.
