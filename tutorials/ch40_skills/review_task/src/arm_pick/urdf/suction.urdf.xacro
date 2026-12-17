@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+  <!-- suction cup: 5 cm cylinder on tool0 -->
+  <xacro:macro name="suction_cup" params="parent">
+    <link name="suction_cup">
+      <visual>
+        <origin xyz="0 0 0.025"/>
+        <geometry><cylinder radius="0.02" length="0.05"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.025"/>
+        <geometry><cylinder radius="0.02" length="0.05"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="1e-5" iyy="1e-5" izz="1e-5" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+    <joint name="suction_cup_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="suction_cup"/>
+    </joint>
+
+    <gazebo>
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>tool0</parent_link>
+        <child_model>pick_box</child_model>
+        <child_link>link</child_link>
+        <attach_topic>/box/attach</attach_topic>
+        <detach_topic>/box/detach</detach_topic>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+</robot>

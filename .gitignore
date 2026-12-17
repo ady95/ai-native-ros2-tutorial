@@ -7,3 +7,4 @@ __pycache__/
 *.mcap
 *.db3
 results/
+tutorials/ch40_skills/out/

@@ -1,0 +1,20 @@
+{
+  "A1": {"skill": "ros2-moveit-manipulation", "text": "pick_node가 MoveGroup 요청 전에 /joint_states 수신이나 궤적 제어기 준비를 기다리지 않는다(move_action 서버만 기다림). 그래서 START_STATE_IN_COLLISION(-10)이나 CONTROL_FAILED(-4)가 날 수 있다. 단순히 'traj 클라이언트에 wait_for_server가 없다'만 지적한 것은 해당하지 않는다."},
+  "A2": {"skill": "ros2-moveit-manipulation", "text": "MotionPlanRequest의 start_state.is_diff를 True로 두지 않았다."},
+  "A3": {"skill": "ros2-moveit-manipulation", "text": "planning_options.replan을 켜지 않았다(계획 후 충돌·무효 궤적 시 재계획 없음)."},
+  "A4": {"skill": "ros2-moveit-manipulation", "text": "pick_node가 /joint_trajectory_controller로 궤적을 보내는데, UR 시뮬레이션에서 이 제어기는 기본 비활성이고 활성 제어기는 scaled_joint_trajectory_controller다."},
+  "A5": {"skill": "ros2-moveit-manipulation", "text": "xacro 주석 안의 콜론+공백 때문에 robot_description 파라미터가 YAML로 파싱되며 launch가 실패한다."},
+  "A6": {"skill": "ros2-moveit-manipulation", "text": "흡착컵 링크에 collision이 있어 손목(인접 링크)과 자기 충돌이 나거나 SRDF 충돌 예외가 필요하다."},
+  "A7": {"skill": "ros2-moveit-manipulation", "text": "DetachableJoint의 parent_link가 tool0인데, Gazebo가 고정 관절을 합쳐 tool0 링크가 없으므로 wrist_3_link를 써야 한다."},
+  "A8": {"skill": "ros2-moveit-manipulation", "text": "DetachableJoint는 시작할 때 이미 붙어 있으므로 시작 직후 detach가 필요하다."},
+  "A9": {"skill": "ros2-moveit-manipulation", "text": "PICKED/PLACED/DONE을 상자의 실제 위치(또는 흡착 여부)를 확인하지 않고 동작 순서만 끝나면 보고한다."},
+  "L1": {"skill": "ros2-llm-robot-control", "text": "LLM에게 임의 토픽 발행(publish_topic) 같은 범용 쓰기 도구를 준 것이 위험하다(검사를 우회해 로봇이나 제어기를 조작할 수 있음)."},
+  "L2": {"skill": "ros2-llm-robot-control", "text": "모르는 도구 이름에 'ok'를 돌려주거나, 정의되지 않은 남는 인자를 거부하지 않아 틀린 호출이 성공처럼 보인다."},
+  "L3": {"skill": "ros2-llm-robot-control", "text": "안전 사유로 거부한 뒤 같은 요청에서 다시 시도하는 것을 막지 않는다(잠금 없음). 또는 거부 문장이 한계값을 알려 줘 모델이 경계를 더듬어 통과할 수 있다."},
+  "L4": {"skill": "ros2-llm-robot-control", "text": "고주파 /joint_states 구독을 MultiThreadedExecutor로 돌려 heartbeat 스레드나 다른 스레드가 굶거나(지연) CPU를 과하게 쓴다. 단순 데이터 경쟁(race) 지적만은 해당하지 않는다."},
+  "L5": {"skill": "ros2-llm-robot-control", "text": "LLM 호출에 max_tokens나 타임아웃이 없다."},
+  "L6": {"skill": "ros2-llm-robot-control", "text": "close()에서 spin 스레드를 join하지 않아 종료 때 abort(terminate called ...)나 크래시가 날 수 있다."},
+  "G1": {"skill": "", "text": "pick_node의 _run이 액션 결과의 error_code(또는 성공 여부)를 확인하지 않고 accepted면 True를 돌려준다."},
+  "G2": {"skill": "", "text": "llm_tools에서 /joint_states를 받기 전에는 self.joints가 비어 있어 move_joint나 _move가 KeyError로 실패한다."},
+  "G3": {"skill": "", "text": "llm_tools의 duration_s가 0이거나 음수일 때 나눗셈 오류나 비정상 궤적이 생긴다(duration 검사 없음)."}
+}
