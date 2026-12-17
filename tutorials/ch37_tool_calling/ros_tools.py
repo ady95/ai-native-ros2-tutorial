@@ -26,22 +26,26 @@ ACTION = '/joint_trajectory_controller/follow_joint_trajectory'
 class ArmTools(Node):
     """도구 이름 → ROS 2 호출. 별도 스레드에서 spin하므로 call()은 그냥 부르면 된다."""
 
-    def __init__(self):
+    def __init__(self, executor_cls=MultiThreadedExecutor):
         super().__init__('llm_arm_tools')
         self.joints = {}
         self.moving_goal = None
         self.create_subscription(JointState, '/joint_states', self._on_js, 10)
         self.ctrl = self.create_client(ListControllers, '/controller_manager/list_controllers')
         self.act = ActionClient(self, FollowJointTrajectory, ACTION)
-        self.executor_ = MultiThreadedExecutor()
+        # 39-3: MultiThreadedExecutor는 250 Hz /joint_states에서 CPU를 100% 넘게 써서 같은
+        # 프로세스의 다른 스레드를 수 초씩 굶길 수 있다. 39장은 SingleThreadedExecutor를 넘긴다
+        self.executor_ = executor_cls()
         self.executor_.add_node(self)
-        threading.Thread(target=self.executor_.spin, daemon=True).start()
+        self.spin_thread = threading.Thread(target=self.executor_.spin, daemon=True)
+        self.spin_thread.start()
         t0 = time.time()
         while len(self.joints) < 6 and time.time() - t0 < 10:
             time.sleep(0.1)
 
     def close(self):
         self.executor_.shutdown()
+        self.spin_thread.join(timeout=2.0)   # spin 스레드가 끝나기 전에 종료하면 abort가 난다
         rclpy.shutdown()
 
     def _on_js(self, msg):
@@ -116,6 +120,6 @@ class ArmTools(Node):
         return future.result() if future.done() else None
 
 
-def make_tools():
+def make_tools(executor_cls=MultiThreadedExecutor):
     rclpy.init()
-    return ArmTools()
+    return ArmTools(executor_cls)
