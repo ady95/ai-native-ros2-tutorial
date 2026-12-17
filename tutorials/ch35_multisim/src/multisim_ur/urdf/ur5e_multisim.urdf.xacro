@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- 35장: 같은 UR5e 설명에서 ros2_control 하드웨어 플러그인만 시뮬레이터별로 바꾼다.
+     sim:=gz | mujoco | isaac | mock
+     관절 계약(이름 6개, 위치 명령, 위치·속도 상태)은 네 경우 모두 같다. -->
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur">
+  <xacro:arg name="sim" default="mock"/>
+  <xacro:arg name="controllers" default=""/>
+  <xacro:arg name="mujoco_model" default=""/>
+  <xacro:property name="sim" value="$(arg sim)"/>
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+
+  <link name="world"/>
+  <xacro:ur_robot name="ur" tf_prefix="" parent="world"
+    joint_limits_parameters_file="$(find ur_description)/config/ur5e/joint_limits.yaml"
+    kinematics_parameters_file="$(find ur_description)/config/ur5e/default_kinematics.yaml"
+    physical_parameters_file="$(find ur_description)/config/ur5e/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur5e/visual_parameters.yaml"
+    force_abs_paths="${sim == 'gz'}">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <!-- 공통 계약: 위치 명령 + 위치·속도 상태. 시작 자세는 팔을 세운 home -->
+  <xacro:macro name="contract_joint" params="name q0">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${q0}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="ur" type="system">
+    <hardware>
+      <!-- 어댑터: 이 블록만 시뮬레이터마다 다르다 -->
+      <xacro:if value="${sim == 'gz'}">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:if value="${sim == 'mujoco'}">
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">$(arg mujoco_model)</param>
+        <param name="headless">true</param>
+      </xacro:if>
+      <xacro:if value="${sim == 'isaac'}">
+        <plugin>topic_based_ros2_control/TopicBasedSystem</plugin>
+        <param name="joint_commands_topic">/isaac_joint_commands</param>
+        <param name="joint_states_topic">/isaac_joint_states</param>
+        <param name="sum_wrapped_joint_states">true</param>
+      </xacro:if>
+      <xacro:if value="${sim == 'mock'}">
+        <plugin>mock_components/GenericSystem</plugin>
+      </xacro:if>
+    </hardware>
+    <xacro:contract_joint name="shoulder_pan_joint" q0="0.0"/>
+    <xacro:contract_joint name="shoulder_lift_joint" q0="-1.57"/>
+    <xacro:contract_joint name="elbow_joint" q0="0.0"/>
+    <xacro:contract_joint name="wrist_1_joint" q0="-1.57"/>
+    <xacro:contract_joint name="wrist_2_joint" q0="0.0"/>
+    <xacro:contract_joint name="wrist_3_joint" q0="0.0"/>
+  </ros2_control>
+
+  <xacro:if value="${sim == 'gz'}">
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(arg controllers)</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+</robot>
