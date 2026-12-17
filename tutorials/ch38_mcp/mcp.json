@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ros2": {
+      "command": "bash",
+      "args": ["/home/ubuntu/work/ai-native-ros2-tutorial/tutorials/ch38_mcp/run_server.sh",
+               "--audit", "/home/ubuntu/work/ai-native-ros2-tutorial/tutorials/ch38_mcp/audit.jsonl"]
+    }
+  }
+}
