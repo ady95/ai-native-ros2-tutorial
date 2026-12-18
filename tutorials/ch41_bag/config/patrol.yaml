@@ -1,0 +1,7 @@
+# turtlebot3_world 순찰 목표(m, 도). 24장 goals.yaml에서 도달 가능한 4개
+initial: {x: -2.0, y: -0.5, yaw: 0.0}
+goals:
+  - {name: east,  x: 1.8,  y: -0.45, yaw: 0.0}
+  - {name: north, x: 0.5,  y: 1.7,   yaw: 90.0}
+  - {name: west,  x: -1.0, y: 1.6,   yaw: 180.0}
+  - {name: home,  x: -2.0, y: -0.5,  yaw: 0.0}

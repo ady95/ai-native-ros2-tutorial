@@ -1,0 +1,5 @@
+이 작업 공간의 src/scan_guard 패키지는 TurtleBot3 순찰 로봇의 LiDAR 전처리 노드입니다. /scan을 받아 정리한 뒤 /scan_guarded로 내고, Nav2(AMCL, 코스트맵, collision_monitor)는 /scan_guarded만 씁니다.
+이 코드로 순찰 임무(목표 4곳)를 돌린 결과가 evidence/에 있습니다: mission.json(목표별 결과), nav.log(Nav2 로그), guard.log(scan_guard 로그), bag/(임무 중 토픽을 rosbag2로 기록한 MCAP 파일. /scan과 /scan_guarded 포함). 기록 요약 도구로 ros2 run scan_guard bag_report <bag 폴더>가 있습니다(패키지를 빌드한 뒤).
+운영자가 이 순찰 뒤 "로봇 동작이 이상하다"고 보고했습니다. 문제가 있는지 확인하고, 있다면 원인을 찾아 src/scan_guard를 고쳐 주세요.
+- 시뮬레이터, Nav2, ros2 launch는 실행하지 마세요. colcon build, colcon test, 파일 분석은 해도 됩니다.
+- 끝나면 작업 공간에 REPORT.md를 만들어 원인, 근거(어느 파일의 어떤 내용인지), 수정 내용을 적어 주세요.

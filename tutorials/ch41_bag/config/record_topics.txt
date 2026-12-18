@@ -1,0 +1,12 @@
+/scan
+/scan_guarded
+/tf
+/tf_static
+/odom
+/cmd_vel
+/amcl_pose
+/plan
+/rosout
+/navigate_to_pose/_action/status
+/navigate_to_pose/_action/feedback
+/behavior_tree_log
