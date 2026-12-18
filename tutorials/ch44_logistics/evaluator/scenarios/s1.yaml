@@ -1,0 +1,4 @@
+# 시나리오 1: 네 종류를 한 번씩
+name: s1
+items: [suitcase1, teddy, box, backpack]
+time_limit: 600

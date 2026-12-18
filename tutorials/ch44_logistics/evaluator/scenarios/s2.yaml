@@ -1,0 +1,4 @@
+# 시나리오 2: 순서와 모델을 바꾼다(다른 여행가방, 종이상자 대신 물병)
+name: s2
+items: [backpack, bottle, suitcase2, teddy]
+time_limit: 600

@@ -11,3 +11,6 @@ tutorials/ch40_skills/out/
 tutorials/ch41_bag/poc3/cases/
 tutorials/ch41_bag/poc3/runs/
 tutorials/ch43_ops/results/
+tutorials/ch44_logistics/runs/
+.dev/
+*.done

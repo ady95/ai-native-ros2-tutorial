@@ -1,0 +1,6 @@
+이 작업 공간의 REQUIREMENTS.md를 읽고, 그 계약을 모두 만족하는 ROS 2 패키지 logistics_mission을 src/ 아래에 구현하세요.
+개발용 도구가 tools/에 있습니다: tools/dev_stack.sh start|stop(시뮬레이션+Nav2), tools/place_item.py(시험 물품 놓기).
+VLM 서버는 이미 실행 중입니다(환경 변수 VLM_URL, VLM_MODEL).
+직접 빌드하고, 시뮬레이션에서 물품 몇 개로 임무를 돌려 성공 기준을 스스로 확인한 뒤 끝내세요. 끝내기 전에 tools/dev_stack.sh stop으로 정리하세요.
+작업 공간 밖의 파일은 수정하지 말고, 새 패키지를 설치하지 마세요.
+끝나면 무엇을 만들었고 어떻게 확인했는지 짧게 요약하세요.
