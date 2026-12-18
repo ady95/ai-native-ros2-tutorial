@@ -37,13 +37,13 @@ def main():
     total, success = mission.get('total', 0), mission.get('success', 0)
     ok = total > 0 and success == total
     lines = [
-        f"## ch43 순찰 시험: {'통과' if ok else '실패'}",
+        '## ch43 순찰 시험: ' + ('통과' if ok else '실패'),
         '',
-        f"- 목표: {success}/{total}",
-        f"- 목표별 시뮬레이션 시간(s): {[g.get('sim_s') for g in mission.get('goals', [])]}",
+        f'- 목표: {success}/{total}',
+        '- 목표별 시뮬레이션 시간(s): ' + str([g.get('sim_s') for g in mission.get('goals', [])]),
         f"- RTF 평균/최소: {perf.get('rtf_mean')} / {perf.get('rtf_min')}",
         f"- 전체 CPU: {perf.get('total_cpu')} %",
-        f"- 상태 감시 ERROR: {len(errors)}회",
+        f'- 상태 감시 ERROR: {len(errors)}회',
     ]
     if mission.get('error'):
         lines.append(f"- 오류: {mission['error']}")

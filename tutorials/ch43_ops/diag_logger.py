@@ -10,8 +10,8 @@ import json
 import sys
 import time
 
-import rclpy
 from diagnostic_msgs.msg import DiagnosticArray
+import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 

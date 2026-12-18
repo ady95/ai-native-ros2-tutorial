@@ -51,11 +51,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: patrol (headless, software rendering)
+        env:
+          FAULT: ${{ inputs.fault || 'none' }}   # 입력값은 env로 넘긴다(셸에 직접 끼워 넣지 않는다)
         run: |
           nproc; free -g | head -2
           mkdir -p out
-          docker run --rm -e PERF=1 -e HEALTH=1 -e MISSION_TIMEOUT=900 \
-            -e FAULT="${{ inputs.fault || 'none' }}" \
+          docker run --rm -e PERF=1 -e HEALTH=1 -e MISSION_TIMEOUT=900 -e FAULT \
             -v "$PWD/out:/ws/ch43_ops/results" tb3-patrol:43 ci
       - name: judge
         run: python3 tutorials/ch43_ops/ci_judge.py out/ci

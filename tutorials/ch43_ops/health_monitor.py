@@ -15,20 +15,20 @@
   python3 health_monitor.py
   ros2 topic echo /diagnostics   (또는 diag_logger.py로 상태 변화만 기록)
 """
-import time
 from collections import deque
+import time
 
-import rclpy
-import yaml
 from diagnostic_msgs.msg import DiagnosticStatus
 from diagnostic_updater import Updater
 from nav_msgs.msg import Odometry
+import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformListener
+import yaml
 
 OK, WARN, ERROR = DiagnosticStatus.OK, DiagnosticStatus.WARN, DiagnosticStatus.ERROR
 
@@ -106,7 +106,8 @@ class HealthMonitor(Node):
         self.scan.tick(msg.header.frame_id)
         # /clock을 구독하지 않고도 지연을 본다: 같은 시뮬레이션 시계로 찍힌 /odom 헤더와 비교
         if self.odom_stamp is not None:
-            self.lags.append(self.odom_stamp - (msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9))
+            stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            self.lags.append(self.odom_stamp - stamp)
 
     def check_scan(self, stat):
         self.scan.check(stat, '/scan_guarded')
