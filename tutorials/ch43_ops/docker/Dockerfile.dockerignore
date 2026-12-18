@@ -1,0 +1,7 @@
+# 빌드 문맥(tutorials/)에서 이미지에 필요 없는 것은 보내지 않는다
+**/build
+**/install
+**/log
+**/results
+**/__pycache__
+ch41_bag/poc3

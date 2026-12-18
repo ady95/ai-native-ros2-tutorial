@@ -1,0 +1,63 @@
+# 43-3: 41장 순찰 시스템을 CI에서 시험한다.
+#   unit : scan_guard 단위 시험(colcon test) — 1~2분
+#   sim  : 43-2의 Docker 이미지로 화면 없는 Gazebo + Nav2 순찰 — GPU 없는 러너에서 실행
+# ch43_ops·ch41_bag·공통 로봇 launch가 바뀔 때와 수동 실행(workflow_dispatch) 때만 돈다.
+name: ch43 sim test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tutorials/ch43_ops/**'
+      - 'tutorials/ch41_bag/src/**'
+      - 'tutorials/ch41_bag/config/**'
+      - 'tutorials/01_common_robots/turtlebot3/**'
+      - 'tutorials/ch24_nav2/src/**'
+      - '.github/workflows/ch43-sim-test.yml'
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: colcon test
+        shell: bash
+        working-directory: tutorials/ch41_bag
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-select scan_guard
+          colcon test --packages-select scan_guard --event-handlers console_direct+
+          colcon test-result --verbose
+
+  sim:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: build image (GitHub Actions 캐시 사용)
+        uses: docker/build-push-action@v6
+        with:
+          context: tutorials
+          file: tutorials/ch43_ops/docker/Dockerfile
+          tags: tb3-patrol:43
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: patrol (headless, software rendering)
+        run: |
+          nproc; free -g | head -2
+          mkdir -p out
+          docker run --rm -e PERF=1 -e HEALTH=1 -e MISSION_TIMEOUT=900 \
+            -v "$PWD/out:/ws/ch43_ops/results" tb3-patrol:43 ci
+      - name: judge
+        run: python3 tutorials/ch43_ops/ci_judge.py out/ci
+      - name: keep results (실패해도 남긴다)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ch43-ci-results
+          path: out/
+          retention-days: 14
