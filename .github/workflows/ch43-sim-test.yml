@@ -6,6 +6,10 @@ name: ch43 sim test
 
 on:
   workflow_dispatch:
+    inputs:
+      fault:
+        description: '41-3 장애 주입(none, drop, delay, frame, phantom) — 실패 기록이 남는지 볼 때'
+        default: none
   push:
     paths:
       - 'tutorials/ch43_ops/**'
@@ -51,6 +55,7 @@ jobs:
           nproc; free -g | head -2
           mkdir -p out
           docker run --rm -e PERF=1 -e HEALTH=1 -e MISSION_TIMEOUT=900 \
+            -e FAULT="${{ inputs.fault || 'none' }}" \
             -v "$PWD/out:/ws/ch43_ops/results" tb3-patrol:43 ci
       - name: judge
         run: python3 tutorials/ch43_ops/ci_judge.py out/ci

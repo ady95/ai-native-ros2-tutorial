@@ -78,6 +78,7 @@ class HealthMonitor(Node):
         self.nav_cli = self.create_client(Trigger, 'lifecycle_manager_navigation/is_active')
         self.nav_active = None
         self.nav_future = None
+        self.nav_sent = 0.0
 
         # 기동 직후에는 TF·토픽이 아직 다 오지 않아 ERROR가 나기 쉽다. 이 시간 동안은 WARN까지만 낸다
         self.grace_s = float(self.declare_parameter('startup_grace_s', 15.0).value)
@@ -123,14 +124,21 @@ class HealthMonitor(Node):
 
     def check_nav(self, stat):
         # 서비스는 비동기로 부르고, 지난 호출의 답으로 판정한다(콜백 안에서 기다리지 않는다)
+        now = time.monotonic()
         if self.nav_future is not None and self.nav_future.done():
             res = self.nav_future.result()
             self.nav_active = bool(res and res.success)
             self.nav_future = None
+        elif self.nav_future is not None and now - self.nav_sent > 3.0:
+            # 프로세스가 죽으면 답이 영영 오지 않는다. 기다리기만 하면 마지막 "active"가 남는다
+            self.nav_cli.remove_pending_request(self.nav_future)
+            self.nav_future = None
+            self.nav_active = None
         if self.nav_future is None and self.nav_cli.service_is_ready():
             self.nav_future = self.nav_cli.call_async(Trigger.Request())
+            self.nav_sent = now
         if self.nav_active is None:
-            stat.summary(WARN, 'nav2: waiting for lifecycle manager')
+            stat.summary(ERROR, 'nav2: lifecycle manager not responding')
         elif self.nav_active:
             stat.summary(OK, 'nav2: active')
         else:
