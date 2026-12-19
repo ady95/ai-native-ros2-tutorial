@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="pick_place">
+    <!-- 45장: 29장 카메라판 월드에 상자를 3개로 늘리고 놓을 자리를 12 cm로 키웠다 -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 집을 물체 3개: 5 cm 정육면체, 0.1 kg. 위치는 scene.py가 시드에 따라 옮긴다 -->
+    <model name="box_red">
+      <pose>0.40 -0.30 0.025 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>4.17e-5</ixx><iyy>4.17e-5</iyy><izz>4.17e-5</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>box_red</robot_base_frame>
+        <odom_topic>/box_red/pose</odom_topic>
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </model>
+    <model name="box_green">
+      <pose>0.50 -0.20 0.025 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>4.17e-5</ixx><iyy>4.17e-5</iyy><izz>4.17e-5</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.1 0.75 0.1 1</ambient><diffuse>0.1 0.75 0.1 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>box_green</robot_base_frame>
+        <odom_topic>/box_green/pose</odom_topic>
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </model>
+    <model name="box_blue">
+      <pose>0.55 -0.35 0.025 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>4.17e-5</ixx><iyy>4.17e-5</iyy><izz>4.17e-5</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.1 0.2 0.9 1</ambient><diffuse>0.1 0.2 0.9 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>box_blue</robot_base_frame>
+        <odom_topic>/box_blue/pose</odom_topic>
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </model>
+
+    <!-- 놓을 자리 표시(충돌 없음) -->
+    <model name="place_marker">
+      <static>true</static>
+      <pose>0.45 0.25 0.0005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>0.12 0.12 0.001</size></box></geometry>
+          <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 천장 카메라: (0.45, 0, 1.2)에서 바로 아래를 본다. pitch +90°면 카메라 x축(시선)이 -z를 향한다.
+         ROS에서 쓰는 좌표(TF)는 pick_place.launch.py의 static_transform_publisher와 맞춰 둔다. -->
+    <model name="overhead_camera">
+      <static>true</static>
+      <pose>0.45 0 1.2 0 1.5708 0</pose>
+      <link name="link">
+        <sensor name="camera" type="camera">
+          <camera>
+            <horizontal_fov>0.9</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>5</far></clip>
+            <camera_info_topic>overhead_camera/camera_info</camera_info_topic>
+          </camera>
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <topic>overhead_camera/image</topic>
+          <gz_frame_id>overhead_camera_optical</gz_frame_id>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>
