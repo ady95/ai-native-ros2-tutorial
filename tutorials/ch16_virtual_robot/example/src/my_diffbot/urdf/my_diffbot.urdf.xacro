@@ -225,7 +225,8 @@
       <tf_topic>tf</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
-      <odom_publisher_frequency>50</odom_publisher_frequency>
+      <!-- gz-sim DiffDrive가 읽는 이름은 odom_publish_frequency(기본 50). 에이전트가 쓴 odom_publisher_frequency는 무시됐다(21-2) -->
+      <odom_publish_frequency>50</odom_publish_frequency>
       <max_linear_acceleration>2.0</max_linear_acceleration>
       <max_angular_acceleration>4.0</max_angular_acceleration>
     </plugin>

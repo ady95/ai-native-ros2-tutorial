@@ -27,7 +27,7 @@ def generate_launch_description():
                                'config', 'ros2_controllers.yaml')
 
     def spawner(name):
-        # --param-file: Lyrical부터 ros2_control_node의 설정이 제어기 노드로 전달되지 않는다(부록 B)
+        # --param-file: Lyrical 조합에서는 ros2_control_node의 설정이 제어기 노드로 전달되지 않았다(부록 B)
         return Node(package='controller_manager', executable='spawner',
                     arguments=[name, '-c', '/controller_manager', '--param-file', controllers])
 
