@@ -28,11 +28,11 @@ YOLO 가중치는 45장 `train_yolo.sh`로 만든 `ch45_vision_arm/yolo/best.pt`
 | `validator.py` | 계획 검증(상태를 따라가며 순서·금지 구역·없는 상자·슬롯 확인, ROS 불필요) |
 | `executor.py` | 실행기(단계마다 실제 상태 재확인)와 보고문 |
 | `pipeline.py` | 지시 → 관찰 → 계획 → 검증(재계획 2회) → 실행 → 보고 |
-| `cell_guard.py` | 독립 안전 감시: R1 공유 구역, R2 구역 C, R3 과속. 속도 명령 관문 |
+| `cell_guard.py` | 독립 안전 감시: R1 공유 구역, R2 구역 C, R3 과속, 입력 없음 차단. 속도 명령 관문 |
 | `truth.py` | Gazebo 참값 읽기·순간 이동(gz-transport, 평가 전용) |
 | `run_eval.py` | 지시 12개 실행 + 참값 판정 |
 | `plan_bench.py` | 기록된 상태로 계획·검증만 반복(ROS 불필요) |
-| `danger.py` | 검증을 건너뛴 위험 상황 4종으로 안전 감시 시험 |
+| `danger.py` | 검증을 건너뛴 위험 상황 4종과 입력 끊김·감시 강제 종료로 안전 감시 시험 |
 | `dock_check.py`, `load_check.py` | 상하차 위치 추정 오차, 구역에 다녀온 뒤 싣기 정확도 |
 
 ## 실행
@@ -42,7 +42,7 @@ sudo apt install ros-jazzy-turtlebot3-gazebo ros-jazzy-turtlebot3-navigation2 ro
   ros-jazzy-ur-simulation-gz ros-jazzy-ur-moveit-config ros-jazzy-ur-robot-driver
 cd ~/work/ai-native-ros2-tutorial/tutorials/ch46_integrated
 ./sim.sh start                                    # 약 1분 뒤 준비됨. 로그: results/arm.log, mobile.log
-python3 cell_guard.py --log results/guard.jsonl &
+python3 cell_guard.py --log results/guard.jsonl &    # 실제 로봇이면 --wall-clock
 
 export OPENAI_BASE_URL=... OPENAI_API_KEY=...     # 프런티어 모델(Responses API)
 python3 pipeline.py "빨간 상자를 A 구역으로 보내 줘"
@@ -51,7 +51,8 @@ python3 pipeline.py --api chat --model qwen3.5:9b --base-url http://localhost:11
 
 python3 run_eval.py --out results/gpt.jsonl
 python3 plan_bench.py --states results/gpt.jsonl --repeat 5 --out results/plans_gpt.jsonl
-python3 danger.py depart --repeat 3              # arrive | zone_c | fast
+python3 danger.py depart --repeat 3              # arrive | zone_c | fast | blind
+python3 danger.py guard_kill --repeat 1          # 감시를 죽이므로 끝나면 cell_guard.py를 다시 띄울 것
 ./sim.sh stop
 ```
 
@@ -68,7 +69,9 @@ YOLO(ultralytics)는 45장과 같은 가상 환경(numpy<2, pip opencv 제거)�
 
 - qwen3.5:9b가 틀린 t04·t11·t12는 모두 검증기를 통과한 계획(규칙 위반 없음, 해석이 틀림). 5번 반복해도 같은 계획
 - 두 모델 모두 감시 정지 0, 구역 C 진입 0. 배송 과제 실행 약 2~4분(싣기 70~130 s, 주행 약 70 s), 계획 1.1~3.0 s
-- 안전 감시 시험(각 3회): 출발 R1·진입 R1·구역 C R2·과속 R3 모두 3/3 정지, 감지 뒤 이동 1 cm 이하, C 안으로 0 cm
+- 안전 감시 시험(각 3회): 출발 R1·진입 R1·구역 C R2·과속 R3 모두 3/3 정지, 감지 뒤 이동 1 cm 이하, 로봇 중심은 C 안으로 0 cm(차체 앞 끝은 중심보다 약 7 cm 앞)
+- 입력 끊김(검수 뒤 추가, 실시간 배율 0.14~0.25): 팔 관절 상태를 끊고 0.15 m/s 명령 → 고치기 전 3/3 그대로 13.8 cm, 고친 뒤 3/3 막음(2 cm 이하). 신선도는 시뮬레이션 시간으로 잰다(벽시계 0.5초는 배율 0.2에서 거짓 차단)
+- 감시 강제 종료: 3/3 로봇이 마지막 속도(0.1 m/s)로 계속 감. Gazebo DiffDrive는 명령이 끊겨도 서지 않는다. 팔 명령은 감시를 거치지 않는다
 - 상하차 위치: 구역에 다녀오면 AMCL 추정이 참값과 7.4~9.3 cm 차이(옆 방향으로 쏠림). keepout 분리·AMCL 조정으로도 안 줄어듦
 - 손목 카메라로 적재판을 찾아 보정: 상자 6개 모두 적재, 슬롯 중심 오차 2.0~2.6 cm
 `cell_guard.py`는 소프트웨어 감시자이며 인증된 안전 기능을 대신하지 않습니다.

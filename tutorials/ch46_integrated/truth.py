@@ -22,6 +22,7 @@ class Truth:
         self.node = Node()
         self.lock = threading.Lock()
         self.poses = {}
+        self.sim_t = None                        # 마지막 자세 메시지의 시뮬레이션 시각(s)
         self.node.subscribe(Pose_V, f'/world/{WORLD}/dynamic_pose/info', self._on_poses)
 
     def _on_poses(self, msg):
@@ -36,6 +37,7 @@ class Truth:
                                    1.0, 1 - 2 * (q.x * q.x + q.y * q.y)))))}
         with self.lock:
             self.poses.update(got)
+            self.sim_t = msg.header.stamp.sec + msg.header.stamp.nsec * 1e-9
 
     def get(self, wait=0.3):
         time.sleep(wait)
