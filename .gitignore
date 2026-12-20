@@ -16,3 +16,4 @@ tutorials/ch44_logistics/runs/
 *.done
 tutorials/ch45_vision_arm/yolo/
 tutorials/ch46_integrated/map/
+tutorials/appendix_b_lyrical/results_*/

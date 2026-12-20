@@ -27,12 +27,13 @@ def generate_launch_description():
                                'config', 'ros2_controllers.yaml')
 
     def spawner(name):
+        # --param-file: Lyrical부터 ros2_control_node의 설정이 제어기 노드로 전달되지 않는다(부록 B)
         return Node(package='controller_manager', executable='spawner',
-                    arguments=[name, '-c', '/controller_manager'])
+                    arguments=[name, '-c', '/controller_manager', '--param-file', controllers])
 
     return LaunchDescription([
         Node(package='tf2_ros', executable='static_transform_publisher', output='log',
-             arguments=['0', '0', '0', '0', '0', '0', 'world', 'panda_link0']),
+             arguments=['--frame-id', 'world', '--child-frame-id', 'panda_link0']),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[moveit_config.robot_description], output='log'),
         Node(package='moveit_ros_move_group', executable='move_group',

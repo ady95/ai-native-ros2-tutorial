@@ -57,7 +57,9 @@ def generate_launch_description():
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=[name, '--controller-manager-timeout', '60'],
+            # --param-file: Lyrical부터 gz_ros2_control의 <parameters>가 제어기 노드로 전달되지 않는다(부록 B)
+            arguments=[name, '--controller-manager-timeout', '60',
+                       '--param-file', os.path.join(pkg, 'config', 'controllers.yaml')],
             parameters=[{'use_sim_time': True}],
             output='screen',
         )
