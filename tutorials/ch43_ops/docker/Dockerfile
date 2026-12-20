@@ -9,9 +9,12 @@
 FROM ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
 
 # (2) ROS apt 저장소는 최신판만 남긴다. 날짜별 스냅숏 저장소를 쓰면 몇 달 뒤에도 같은 판이 깔린다
+#     스냅숏 서명 키는 받은 뒤 전체 지문을 ROS 문서에 적힌 값과 비교하고, 이 저장소에만 쓴다(Signed-By)
 ARG ROS_SNAPSHOT=2026-11-16
-RUN curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xAD19BAB3CBF125EA" \
-      | gpg --dearmor > /usr/share/keyrings/ros-snapshots.gpg \
+ARG ROS_SNAPSHOT_KEY=4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA
+RUN curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$ROS_SNAPSHOT_KEY" -o /tmp/snap.asc \
+ && test "$(gpg --show-keys --with-colons /tmp/snap.asc | awk -F: '$1=="fpr"{print $10; exit}')" = "$ROS_SNAPSHOT_KEY" \
+ && gpg --dearmor < /tmp/snap.asc > /usr/share/keyrings/ros-snapshots.gpg && rm /tmp/snap.asc \
  && printf 'Types: deb\nURIs: http://snapshots.ros.org/jazzy/%s/ubuntu\nSuites: noble\nComponents: main\nSigned-By: /usr/share/keyrings/ros-snapshots.gpg\n' \
       "$ROS_SNAPSHOT" > /etc/apt/sources.list.d/ros2.sources \
  && apt-get update && apt-get install -y --no-install-recommends \
