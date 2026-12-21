@@ -1,6 +1,22 @@
 # AI 시대의 ROS 2 따라하기 — 예제 코드
 
-위키독스 책 「AI 시대의 ROS 2 따라하기」의 실습 코드 저장소입니다. 책의 각 장에서 쓰는 ROS 2 패키지, 실행 스크립트, 프롬프트, 측정 도구가 들어 있습니다.
+## 책 소개
+
+<img src="cover/book-cover.png" alt="AI 시대의 ROS 2 따라하기 표지" width="280" align="right">
+
+「AI 시대의 ROS 2 따라하기 — AI 코딩 에이전트를 활용한 로봇 시뮬레이션·제어·시스템 통합」의 실습 코드 저장소입니다. AI 시대에 로봇 소프트웨어를 어떻게 설계·개발·검증하고, 다양한 시뮬레이터와 실제 로봇으로 확장할지를 다루는 ROS 2 입문서이며, AI 코딩 에이전트와 함께 로봇 시스템을 설계 → 구현 → 검증 → 운영하는 과정을 직접 따라 합니다.
+
+이 저장소에는 책의 각 장에서 쓰는 ROS 2 패키지, 실행 스크립트, 프롬프트, 측정 도구가 들어 있습니다.
+
+**책 구매**
+
+- YES24: 준비중
+- 교보문고: 준비중
+- 위키독스: [https://wikidocs.net/book/22344](https://wikidocs.net/book/22344)
+
+<br clear="right">
+
+## 저장소 개요
 
 - 기준 환경: Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic(Gazebo Sim 8)
 - 공통 로봇: 이동 로봇 TurtleBot3(Waffle Pi), 로봇팔 UR5e
