@@ -22,7 +22,7 @@ from tf2_ros import Buffer, TransformListener
 BOX_FRONT_X = 1.75
 SPEED = 0.15
 # STOP이 끝내 오지 않을 때의 안전 한계(로봇 x). 이때 기대 거리는 0.194 m로 STOP 경계 0.3 m보다 충분히 안쪽이다.
-# 처음 값 1.5는 기대 거리 0.314 m라, STOP보다 먼저 측정을 끝내 버리는 일이 있었다(22-3)
+# 처음 값 1.5는 기대 거리 0.314 m라, STOP보다 먼저 측정을 끝내 버리는 일이 있었다(22-4)
 LIMIT_X = 1.62
 
 

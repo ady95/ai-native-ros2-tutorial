@@ -76,4 +76,13 @@ def test_next_zone_hysteresis():
     assert step('WARN', 0.52) == 'WARN'
     assert step('WARN', 0.56) == 'CLEAR'
     assert step('STOP', 1.0) == 'CLEAR'
-    assert step('STOP', None) == 'CLEAR'
+
+
+def test_too_close_and_blind():
+    r = scan_with({0: -math.inf, 1: 0.5})                 # -inf: 너무 가까워 못 잼(REP 117)
+    assert sector_min(r, 0.0, INC, 0.12, 3.5)[0] == pytest.approx(0.12)
+    assert sector_kth(r, 0.0, INC, 0.12, 3.5, k=1) == pytest.approx(0.12)
+    assert next_zone('STOP', None, 0.5, 0.3, 0.05) == 'STOP'
+    assert next_zone('STOP', None, 0.5, 0.3, 0.05, hold_blind=False) == 'CLEAR'
+    assert next_zone('WARN', None, 0.5, 0.3, 0.05) == 'CLEAR'
+    assert next_zone(None, None, 0.5, 0.3, 0.05) == 'CLEAR'
