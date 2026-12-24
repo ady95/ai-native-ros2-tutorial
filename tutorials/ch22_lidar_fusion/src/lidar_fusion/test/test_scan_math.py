@@ -2,7 +2,8 @@ import math
 
 import pytest
 
-from lidar_fusion.scan_math import angle_diff, beam_angle, sector_min, zone
+from lidar_fusion.scan_math import (angle_diff, beam_angle, next_zone, sector_kth, sector_min,
+                                    zone)
 
 # TurtleBot3 LDS와 같은 360빔, 0..2pi 스캔
 N, INC = 360, 2 * math.pi / 360
@@ -56,3 +57,23 @@ def test_zone():
 def test_angles():
     assert math.degrees(beam_angle(0.0, INC, 359)) == pytest.approx(-1.0)
     assert math.degrees(angle_diff(math.radians(179), math.radians(-179))) == pytest.approx(-2.0)
+
+
+def test_sector_kth_ignores_outliers():
+    r = scan_with({0: 0.2, 1: 0.9, 2: 1.0, 3: 1.1, 180: 0.1})
+    assert sector_kth(r, 0.0, INC, 0.12, 3.5, k=1) == pytest.approx(0.2)
+    assert sector_kth(r, 0.0, INC, 0.12, 3.5, k=3) == pytest.approx(1.0)
+    assert sector_kth(r, 0.0, INC, 0.12, 3.5, k=5) is None      # 구간 안의 유효한 빔은 4개
+
+
+def test_next_zone_hysteresis():
+    def step(prev, d):
+        return next_zone(prev, d, 0.5, 0.3, 0.05)
+    assert step(None, 0.32) == 'WARN'
+    assert step('WARN', 0.30) == 'STOP'
+    assert step('STOP', 0.32) == 'STOP'       # 경계를 조금 넘어도 유지
+    assert step('STOP', 0.36) == 'WARN'
+    assert step('WARN', 0.52) == 'WARN'
+    assert step('WARN', 0.56) == 'CLEAR'
+    assert step('STOP', 1.0) == 'CLEAR'
+    assert step('STOP', None) == 'CLEAR'
