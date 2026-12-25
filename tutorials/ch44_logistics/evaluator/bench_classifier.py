@@ -71,7 +71,7 @@ def main():
                 p['file'] = p['parcel'] + '.png'
         for p in parcels:
             png = os.path.join(d, p['file'])
-            if abs(p.get('item_bearing_deg', 999)) > 25 or not os.path.exists(png):
+            if abs(p.get('item_bearing_deg', 999)) > 28 or not os.path.exists(png):
                 continue
             data = open(png, 'rb').read()
             answers = [classify(data) for _ in range(repeat)]
