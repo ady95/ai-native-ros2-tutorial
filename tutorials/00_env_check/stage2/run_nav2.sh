@@ -15,7 +15,8 @@ LAUNCH_PID=$!
 if [ "$MODE" = slam ]; then
   timeout 900 python3 nav2_check.py --slam > "results/nav2_${MODE}.json" 2> "results/nav2_${MODE}.err"
   echo "exit=$?"
-  ros2 run nav2_map_server map_saver_cli -f "results/slam_map" > "results/map_saver.log" 2>&1
+  ros2 run nav2_map_server map_saver_cli -f "results/slam_map" \
+    --ros-args -p save_map_timeout:=10.0 > "results/map_saver.log" 2>&1
 else
   timeout 900 python3 nav2_check.py > "results/nav2_${MODE}.json" 2> "results/nav2_${MODE}.err"
   echo "exit=$?"

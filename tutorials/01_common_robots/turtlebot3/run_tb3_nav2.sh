@@ -30,7 +30,7 @@ timeout 900 python3 ../../00_env_check/stage2/nav2_check.py "${ARGS[@]}" \
 echo "nav2 $MODE: exit=$?"
 if [ "$MODE" = slam ]; then
   timeout 30 ros2 run nav2_map_server map_saver_cli -f results/tb3_slam_map${RUN:+_$RUN} \
-    --ros-args -p use_sim_time:=true > /dev/null 2>&1
+    --ros-args -p use_sim_time:=true -p save_map_timeout:=10.0 > /dev/null 2>&1
 fi
 
 for sig in INT TERM KILL; do kill -"$sig" -- -"$NAV_PG" -"$SIM_PG" 2>/dev/null; sleep 3; done

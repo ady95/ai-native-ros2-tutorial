@@ -36,7 +36,7 @@ timeout $((DURATION * 2 + 120)) ros2 run map_lab wander --ros-args -p use_sim_ti
   -p duration:="$DURATION" > "results/wander$TAG.json" 2> "results/wander$TAG.err"
 echo "wander: exit=$?"
 # 지도 저장: /map을 받아 PGM(그림)과 YAML(해상도·원점)로 쓴다.
-# SLAM Toolbox는 /map을 5초마다 내는데 map_saver의 기본 대기는 2초라, 대기 시간을 늘린다
+# 새 노드가 발행자를 발견하는 데 최대 약 3초가 걸리는데 map_saver의 기본 대기는 2초라, 대기 시간을 늘린다
 timeout 60 ros2 run nav2_map_server map_saver_cli -f "results/slam_map$TAG" \
   --ros-args -p use_sim_time:=true -p save_map_timeout:=10.0 > "results/map_saver$TAG.log" 2>&1
 echo "map_saver: exit=$?"

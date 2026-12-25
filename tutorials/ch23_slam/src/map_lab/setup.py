@@ -20,6 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'wander = map_lab.wander:main',
+            'map_probe = map_lab.map_probe:main',
             'map_quality = map_lab.map_quality:main',
         ],
     },
