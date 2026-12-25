@@ -20,6 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'send_trajectory = trajectory_basics.send_trajectory:main',
+            'stop_test = trajectory_basics.stop_test:main',
         ],
     },
 )

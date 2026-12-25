@@ -20,4 +20,21 @@ cd ~/work/ai-native-ros2-tutorial/tutorials/ch19_trajectory
 
 `ur_sim_control.launch.py`를 `gazebo_gui:=false launch_rviz:=false initial_joint_controller:=joint_trajectory_controller`로 부릅니다.
 
+## 정지 과정 재기
+
+```bash
+./run_stop.sh 0          # 기본: 취소하면 현재 위치 유지
+./run_stop.sh 5          # decelerate_on_cancel, 최대 5 rad/s^2
+./run_stop.sh 0 0.2      # Gazebo 위치 이득 0.2 (추종 지연 확인)
+```
+
+`make_controllers.py`가 설치된 `ur_controllers.yaml`을 복사해 시험용 설정을 만들고, `stop_test`가 1.33 rad/s로 움직이는 도중에 취소하거나 경로 허용 오차로 중단시킵니다. 결과는 `results/stop_d<감속도>_g<이득>/`의 `*.jsonl`(요약)과 `*.csv`(2 ms 간격 기록)입니다.
+
+| 조건 | 멈출 때까지 | 더 간 각도 | 지연 `lag_ms` |
+|---|---|---|---|
+| 기본, 이득 0.1 | 0.08 s | 0.4° 지나쳤다가 복귀 | 18.0 |
+| 감속 5 rad/s² | 0.31 s | 10.2° | 18.0 |
+| 감속 10 rad/s² | 0.19 s | 5.1° | 18.0 |
+| 기본, 이득 0.2 / 0.5 | 0.05 / 0.03 s | 0.4° 지나쳤다가 복귀 | 8.0 / 2.0 |
+
 검증 환경: Ubuntu 24.04, ROS 2 Jazzy, Gazebo Sim 8.15.0, ur_simulation_gz 2.6.0, joint_trajectory_controller 4.43.1.
